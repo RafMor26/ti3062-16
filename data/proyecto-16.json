@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "proyecto": {
+    "nn": "16",
+    "estudiante": "Rafael Morales",
+    "asignatura": "TI3062 Seguridad de la Información",
+    "evaluacion": "Evaluación 4 – Proyecto Integrador de Seguridad en Infraestructura Cloud y Redes",
+    "docente": "Daniel Ruz Moreno",
+    "sede": "La Serena",
+    "tematica": "",
+    "urlSistema": "https://ti3062-16.pages.dev",
+    "urlRepositorio": "https://github.com/RafMor26/ti3062-16",
+    "actualizado": "2026-11-26"
+  },
+  "problematica": {
+    "contexto": "",
+    "actores": [],
+    "procesos": [],
+    "necesidades": [],
+    "caracteristicas": [],
+    "dependencias": [],
+    "limitaciones": []
+  },
+  "requerimientos": [],
+  "hitos": [],
+  "tareas": [],
+  "alternativas": [],
+  "seleccion": {
+    "proveedor": "",
+    "justificacion": "",
+    "requerimientos": []
+  },
+  "controles": [],
+  "infraestructura": {
+    "region": "us-east-1",
+    "zonaDisponibilidad": "",
+    "justificacionZona": "",
+    "vpc": {
+      "nombre": "VPC-16",
+      "cidr": "10.16.0.0/16"
+    },
+    "subredes": [
+      {
+        "nombre": "subred-publica-16",
+        "cidr": "10.16.1.0/24",
+        "tipo": "publica"
+      },
+      {
+        "nombre": "subred-privada-16",
+        "cidr": "10.16.2.0/24",
+        "tipo": "privada"
+      }
+    ],
+    "instancias": [
+      {
+        "nombre": "web-16",
+        "subred": "subred-publica-16",
+        "ipPrivada": ""
+      },
+      {
+        "nombre": "bd-16",
+        "subred": "subred-privada-16",
+        "ipPrivada": ""
+      }
+    ],
+    "securityGroups": []
+  },
+  "bitacora": [],
+  "evidencias": [],
+  "pruebas": [],
+  "hallazgos": [],
+  "cia": [],
+  "riesgos": [],
+  "gobierno": []
+}
