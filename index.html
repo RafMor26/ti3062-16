@@ -223,7 +223,7 @@
     .clasico #bienvenida .centro { background: #008080; }
   </style>
 </head>
-<body>
+<body class="clasico">
   <!-- Fondo original: cielo de día sobre el mar -->
   <svg id="fondo" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
@@ -258,7 +258,7 @@
         <button type="button" id="miImportar">Importar JSON</button>
         <button type="button" id="miFondo">Cambiar fondo de pantalla</button>
         <button type="button" id="miFondoOriginal">Restaurar fondo original</button>
-        <button type="button" id="miTema">Tema clásico</button>
+        <button type="button" id="miTema">Tema Windows XP</button>
       </div>
     </div>
     <div class="mi-pie"><button type="button" id="miBloquear"><b aria-hidden="true">⏻</b> Cerrar sesión</button></div>
@@ -1232,7 +1232,9 @@
     document.getElementById('mostrarEscritorio').addEventListener('click', mostrarEscritorio);
     document.getElementById('miTema').addEventListener('click', alternarTema);
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.menubar')) cerrarMenusVentana(); });
-    try { aplicarTema(await leerLocal('tema')); } catch (e) { /* tema por defecto */ }
+    let tema = 'clasico'; // tema por defecto: clásico (estilo Windows 98)
+    try { tema = (await leerLocal('tema')) || 'clasico'; } catch (e) { /* sin preferencia guardada */ }
+    aplicarTema(tema);
     try { aplicarFondo(await leerLocal('fondo')); } catch (e) { /* sin fondo guardado */ }
     document.getElementById('archivoImportar').addEventListener('change', e => {
       if (e.target.files[0]) importar(e.target.files[0]); e.target.value = '';
