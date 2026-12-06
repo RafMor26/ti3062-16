@@ -7,10 +7,10 @@
     "evaluacion": "Evaluación 4 – Proyecto Integrador de Seguridad en Infraestructura Cloud y Redes",
     "docente": "Daniel Ruz Moreno",
     "sede": "La Serena",
-    "tematica": "",
+    "tematica": "Arcana Manager: liga online de managers del MOBA ficticio \"Arcana\"",
     "urlSistema": "https://ti3062-16.pages.dev",
     "urlRepositorio": "https://github.com/RafMor26/ti3062-16",
-    "actualizado": "2026-12-03"
+    "actualizado": "2026-12-06"
   },
   "roles": [
     "Administración",
@@ -18,15 +18,176 @@
     "Auditoría"
   ],
   "problematica": {
-    "contexto": "",
-    "actores": [],
-    "procesos": [],
-    "necesidades": [],
-    "caracteristicas": [],
-    "dependencias": [],
-    "limitaciones": []
+    "contexto": "Una comunidad gamer de unos 40 jugadores organiza temporadas de una liga de managers basada en \"Arcana\", un MOBA ficticio de 5 contra 5 (tres líneas, jungla, torres, barreras, objetivos neutrales y un núcleo que define la partida). Cada manager arma su equipo, ficha jugadores con un presupuesto limitado, elige campeones antes de cada partida y compite por la tabla de la temporada. Hasta ahora la liga se llevaba en planillas compartidas y mensajes de Discord: cualquiera con el enlace podía modificar resultados y presupuestos, no quedaba registro de quién cambió qué, hubo disputas por marcadores alterados y una temporada se perdió al borrarse la planilla. Arcana Manager reemplaza ese esquema por una aplicación web desplegada en AWS, donde las partidas se simulan en el servidor y los datos de la liga quedan en una base de datos aislada, respaldada y auditada.",
+    "actores": [
+      "Manager: jugador registrado que administra su propio equipo, ficha jugadores, define la alineación y elige campeones.",
+      "Organizador de la liga: crea temporadas, programa el calendario, administra campeones y jugadores libres y resuelve disputas.",
+      "Espectador: visitante sin cuenta que consulta la tabla de posiciones y reproduce partidas.",
+      "Administración (adm_16): opera y asegura la infraestructura en AWS (red, servidores, respaldos).",
+      "Desarrollo (dev_16): mantiene y despliega la aplicación web.",
+      "Auditoría (aud_16): revisa registros de acceso, cambios de configuración y la trazabilidad de los resultados."
+    ],
+    "procesos": [
+      "Registro e inicio de sesión de managers.",
+      "Gestión del equipo: plantilla y alineación por rol.",
+      "Mercado de fichajes: compra y venta de jugadores dentro del presupuesto.",
+      "Draft previo a cada partida: elección y bloqueo de campeones.",
+      "Simulación de partidas y registro de resultados y estadísticas por jugador.",
+      "Publicación de la tabla de posiciones y del MVP de cada partida.",
+      "Respaldo diario y restauración de los datos de la liga."
+    ],
+    "necesidades": [
+      "Integridad de resultados, presupuestos y fichajes: nadie debe poder alterarlos fuera de las reglas del juego.",
+      "Confidencialidad de las credenciales y correos de los managers.",
+      "Disponibilidad durante las jornadas de la liga y recuperación ante pérdida de datos.",
+      "Trazabilidad de los cambios administrativos y de los accesos a los servidores."
+    ],
+    "caracteristicas": [
+      "Resultados calculados solo en el servidor a partir de una semilla y la habilidad de los jugadores; el navegador únicamente reproduce la animación.",
+      "Arquitectura en dos capas aisladas: servidor web en subred pública y base de datos en subred privada sin salida a Internet.",
+      "Reglas económicas del juego (presupuesto, fichajes) validadas en el servidor dentro de transacciones de base de datos.",
+      "Cuentas de manager con contraseñas protegidas con hash, sesiones seguras y roles (manager y organizador).",
+      "Continuidad: respaldo diario automático en un volumen cifrado con LUKS y restauración probada."
+    ],
+    "dependencias": [
+      "AWS Academy (Learner Lab) como proveedor de la VPC y las instancias EC2.",
+      "Ubuntu Server con Apache y PHP en web-16, y MariaDB en bd-16.",
+      "AMI personalizada para instalar paquetes en bd-16, ya que su subred no tiene salida a Internet.",
+      "Aplicación TOTP en el teléfono del administrador para el MFA por SSH.",
+      "GitHub y Cloudflare Pages para el sistema de gestión del proyecto.",
+      "Conexión a Internet de los managers para usar la aplicación."
+    ],
+    "limitaciones": [
+      "AWS Academy no permite administrar IAM, CloudTrail ni el cifrado de volúmenes EBS: identidad, MFA, cifrado y auditoría se aplican en el sistema operativo.",
+      "Las sesiones del laboratorio tienen duración limitada y las instancias se detienen al terminar, por lo que el cron de respaldo solo se ejecuta con el laboratorio activo.",
+      "Una sola zona de disponibilidad: no hay alta disponibilidad entre zonas.",
+      "bd-16 no recibe actualizaciones automáticas al no tener salida a Internet; los parches requieren una salida temporal controlada.",
+      "Sin dominio propio, el HTTPS usa un certificado autofirmado.",
+      "Instancias pequeñas por presupuesto: la simulación es por rondas y no en tiempo real."
+    ]
   },
-  "requerimientos": [],
+  "requerimientos": [
+    {
+      "id": "RF-01",
+      "tipo": "Funcional",
+      "descripcion": "Registro e inicio de sesión de managers con correo y contraseña.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RF-02",
+      "tipo": "Funcional",
+      "descripcion": "Cada manager crea y edita un único equipo propio.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RF-03",
+      "tipo": "Funcional",
+      "descripcion": "Ver la plantilla y fichar o vender jugadores en el mercado sin exceder el presupuesto.",
+      "prioridad": "Media"
+    },
+    {
+      "id": "RF-04",
+      "tipo": "Funcional",
+      "descripcion": "Definir la alineación titular con un jugador por rol (superior, jungla, central, tirador, soporte).",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RF-05",
+      "tipo": "Funcional",
+      "descripcion": "Draft previo a cada partida: elegir y bloquear campeones.",
+      "prioridad": "Media"
+    },
+    {
+      "id": "RF-06",
+      "tipo": "Funcional",
+      "descripcion": "El organizador crea temporadas y programa el calendario de partidas.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RF-07",
+      "tipo": "Funcional",
+      "descripcion": "Simular la partida en el servidor y guardar resultado, semilla, objetivos y estadísticas por jugador (eliminaciones, muertes, asistencias, oro).",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RF-08",
+      "tipo": "Funcional",
+      "descripcion": "Reproducir en el navegador la animación de una partida a partir de los datos guardados.",
+      "prioridad": "Media"
+    },
+    {
+      "id": "RF-09",
+      "tipo": "Funcional",
+      "descripcion": "Mostrar la tabla de posiciones de la temporada y el MVP de cada partida.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RF-10",
+      "tipo": "Funcional",
+      "descripcion": "El organizador administra campeones, jugadores libres y cuentas de manager.",
+      "prioridad": "Media"
+    },
+    {
+      "id": "RNF-01",
+      "tipo": "Seguridad",
+      "descripcion": "La base de datos solo acepta conexiones desde web-16: subred privada sin Internet y Security Group con origen sg-web-16.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RNF-02",
+      "tipo": "Seguridad",
+      "descripcion": "La aplicación usa un usuario de base de datos exclusivo con privilegios mínimos sobre ti3062_16 (sin ALL ni '%') y credenciales fuera del código publicado.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RNF-03",
+      "tipo": "Seguridad",
+      "descripcion": "Contraseñas almacenadas con hash, sesiones con cookies HttpOnly y Secure, y consultas preparadas contra inyección SQL.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RNF-04",
+      "tipo": "Seguridad",
+      "descripcion": "El servidor rechaza cualquier resultado enviado por el cliente: solo el servidor calcula y registra partidas.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RNF-05",
+      "tipo": "Seguridad",
+      "descripcion": "Acceso administrativo solo por SSH con llaves ED25519, sin root ni contraseñas, y MFA TOTP para el grupo administración.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RNF-06",
+      "tipo": "Seguridad",
+      "descripcion": "El tráfico web de la aplicación viaja por HTTPS (443).",
+      "prioridad": "Media"
+    },
+    {
+      "id": "RNF-07",
+      "tipo": "Seguridad",
+      "descripcion": "Registro con auditd de accesos SSH, uso de sudo y cambios en cuentas, sudoers y configuración de SSH.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RNF-08",
+      "tipo": "Disponibilidad",
+      "descripcion": "Respaldo diario automático de la base de datos en un volumen cifrado y restauración probada.",
+      "prioridad": "Alta"
+    },
+    {
+      "id": "RNF-09",
+      "tipo": "Disponibilidad",
+      "descripcion": "Snapshots de los volúmenes de ambas instancias y zona de disponibilidad justificada.",
+      "prioridad": "Media"
+    },
+    {
+      "id": "RNF-10",
+      "tipo": "Rendimiento",
+      "descripcion": "La simulación de una partida responde en menos de 2 segundos y las vistas cargan en menos de 2 segundos.",
+      "prioridad": "Media"
+    }
+  ],
   "hitos": [],
   "tareas": [],
   "alternativas": [],
