@@ -105,32 +105,39 @@
     #btnEntrar:hover .avatar { border-color: #f6c049; }
 
     /* ---------- Contenido de los módulos ---------- */
-    .cuerpo h2 { font-size: 17px; color: #0a246a; margin: 0 0 2px; }
-    .cuerpo h3 { font-size: 13px; color: #0a246a; margin: 20px 0 7px; padding: 4px 8px; border-radius: 3px; background: linear-gradient(90deg, #c4d7f7, #fff); }
-    .ayuda { color: #555; margin: 0 0 12px; font-size: 11px; }
-    .campo { margin-bottom: 10px; }
-    .campo label { display: block; font-size: 11px; color: #333; margin-bottom: 2px; }
-    .cuerpo input, .cuerpo select, .cuerpo textarea { font: inherit; font-size: 12px; width: 100%; padding: 3px 5px; border: 1px solid #7f9db9; border-radius: 0; background: #fff; color: #000; }
+    .cuerpo { font-size: 14px; }
+    .cuerpo h2 { font-size: 21px; color: #0a246a; margin: 0 0 4px; }
+    .cuerpo h3 { font-size: 17px; color: #0a246a; margin: 24px 0 10px; padding: 4px 8px; border-radius: 3px; background: linear-gradient(90deg, #c4d7f7, #fff); }
+    .ayuda { color: #555; margin: 0 0 16px; font-size: 15px; }
+    .campo { margin-bottom: 14px; }
+    .campo label { display: block; font-size: 15px; font-weight: bold; color: #222; margin-bottom: 5px; }
+    .cuerpo input, .cuerpo select, .cuerpo textarea { font: inherit; font-size: 14px; line-height: 1.45; width: 100%; padding: 4px 6px; border: 1px solid #7f9db9; border-radius: 0; background: #fff; color: #000; }
     .cuerpo input:focus, .cuerpo select:focus, .cuerpo textarea:focus { outline: 1px solid #316ac5; }
-    .cuerpo textarea { resize: vertical; min-height: 30px; }
-    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0 14px; }
+    .cuerpo textarea { resize: none; min-height: 32px; overflow: hidden; }
+    .rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 18px; }
+    .rejilla.dos { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 0 22px; }
     .tabla { overflow-x: auto; border: 1px solid #7f9db9; }
     .cuerpo table { border-collapse: collapse; width: 100%; }
-    .cuerpo th, .cuerpo td { border-bottom: 1px solid #e3e3e3; padding: 3px 4px; text-align: left; vertical-align: top; }
-    .cuerpo th { font-size: 11px; font-weight: normal; white-space: nowrap; background: linear-gradient(#fff, #ebeadb); border-bottom: 2px solid #d6d2c2; border-right: 1px solid #e2dfd0; }
+    .cuerpo th, .cuerpo td { border-bottom: 1px solid #e3e3e3; padding: 4px 5px; text-align: left; vertical-align: top; }
+    .cuerpo th { font-size: 13px; font-weight: normal; white-space: nowrap; background: linear-gradient(#fff, #ebeadb); border-bottom: 2px solid #d6d2c2; border-right: 1px solid #e2dfd0; }
     .cuerpo tr:last-child td { border-bottom: 0; }
     td.acciones { width: 28px; }
-    .boton { font-size: 11px; padding: 3px 12px; min-width: 70px; border: 1px solid #003c74; border-radius: 3px; cursor: pointer; color: #000; background: linear-gradient(#fff, #ecebe6 80%, #d6d0c5); }
+    .boton { font-size: 13px; padding: 4px 14px; min-width: 70px; border: 1px solid #003c74; border-radius: 3px; cursor: pointer; color: #000; background: linear-gradient(#fff, #ecebe6 80%, #d6d0c5); }
     .boton:hover { box-shadow: inset 0 0 0 2px #f8b636; }
     .boton:disabled { color: #a0a0a0; border-color: #c9c7ba; cursor: default; box-shadow: none; }
     .boton.peligro { min-width: 0; padding: 1px 6px; color: #a32d2d; }
     .agregar { margin-top: 7px; }
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 6px; }
     .kpi { border: 1px solid #a8bfe0; border-radius: 4px; padding: 8px 10px; background: linear-gradient(#fff, #e3edfa); }
-    .kpi span { display: block; font-size: 11px; color: #333; }
-    .kpi b { font-size: 20px; color: #0a246a; }
+    .kpi span { display: block; font-size: 13px; color: #333; }
+    .kpi b { font-size: 24px; color: #0a246a; }
     .progreso { height: 14px; border: 1px solid #686868; border-radius: 3px; background: #fff; padding: 1px; margin-top: 6px; }
     .progreso i { display: block; height: 100%; background: repeating-linear-gradient(90deg, #2ec23b 0 8px, transparent 8px 10px); }
+    .indice { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 8px; }
+    .indice .boton { min-width: 0; padding: 3px 10px; font-size: 13px; }
+    .subir { position: absolute; right: 26px; bottom: 16px; z-index: 3; min-width: 0 !important; width: 34px; height: 30px; padding: 0 !important; font-size: 14px !important; }
+    .subir[hidden] { display: none; }
+    .cuerpo { position: relative; }
     .miniatura { max-width: 120px; max-height: 70px; display: block; margin-bottom: 4px; border: 1px solid #7f9db9; }
 
     @media (max-width: 760px) {
@@ -158,69 +165,103 @@
     .clasico #fondo { display: none; }
     .clasico .icono.sel span { background: #000080; }
     .clasico .icono.sel svg { filter: none; opacity: .7; }
-    .clasico .ventana { background: #c0c0c0; border: 0; border-radius: 0; padding: 3px;
-      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff, 2px 2px 0 rgba(0,0,0,.25); }
-    .clasico .ventana.inactiva { background: #c0c0c0; }
+    .clasico .ventana { background: var(--cara); border: 0; border-radius: 0; padding: 3px;
+      box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz2), inset -2px -2px var(--sombra), inset 2px 2px var(--luz), 2px 2px 0 rgba(0,0,0,.25); }
+    .clasico .ventana.inactiva { background: var(--cara); }
     .clasico .titulo { height: 20px; margin: 0; padding: 0 2px; border-radius: 0; background: linear-gradient(90deg, #000080, #1084d0); }
-    .clasico .inactiva .titulo { background: linear-gradient(90deg, #808080, #b5b5b5); }
+    .clasico .inactiva .titulo { background: linear-gradient(90deg, var(--sombra), #b5b5b5); }
     .clasico .titulo .t { font-size: 11px; text-shadow: none; color: #fff; }
-    .clasico .inactiva .titulo .t { color: #dfdfdf; }
+    .clasico .inactiva .titulo .t { color: var(--luz2); }
     .clasico .botones { gap: 0; }
-    .clasico .botones button, .clasico .botones .cerrar { width: 16px; height: 14px; border: 0; border-radius: 0; color: #000; font-size: 9px; background: #c0c0c0; opacity: 1;
-      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+    .clasico .botones button, .clasico .botones .cerrar { width: 16px; height: 14px; border: 0; border-radius: 0; color: var(--texto); font-size: 9px; background: var(--cara); opacity: 1;
+      box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2); }
     .clasico .botones .cerrar { margin-left: 2px; }
-    .clasico .botones button:active { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf; }
-    .clasico .menubar { margin: 0; background: #c0c0c0; border-bottom: 0; }
+    .clasico .botones button:active { box-shadow: inset 1px 1px var(--negro), inset -1px -1px var(--luz), inset 2px 2px var(--sombra), inset -2px -2px var(--luz2); }
+    .clasico .menubar { margin: 0; background: var(--cara); border-bottom: 0; }
     .clasico .menubar > div > button:hover, .clasico .menubar > div.abierto > button { background: #000080; }
-    .clasico .desplegable { background: #c0c0c0; border: 0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff; padding: 3px; }
+    .clasico .desplegable { background: var(--cara); border: 0; box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz2), inset -2px -2px var(--sombra), inset 2px 2px var(--luz); padding: 3px; }
     .clasico .desplegable button:hover { background: #000080; }
-    .clasico .desplegable hr { border-top: 1px solid #808080; border-bottom: 1px solid #fff; }
-    .clasico .cuerpo { background: #c0c0c0; border: 0; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
-    .clasico .cuerpo h2 { color: #000; }
-    .clasico .cuerpo h3 { color: #000; background: none; padding: 0 0 2px; border-radius: 0; border-bottom: 1px solid #808080; box-shadow: 0 1px #fff; }
-    .clasico .ayuda, .clasico .campo label { color: #000; }
-    .clasico .cuerpo input, .clasico .cuerpo select, .clasico .cuerpo textarea { border: 0; padding: 4px 5px;
-      box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf; }
+    .clasico .desplegable hr { border-top: 1px solid var(--sombra); border-bottom: 1px solid var(--luz); }
+    .clasico .cuerpo { background: var(--cara); border: 0; box-shadow: inset 1px 1px var(--sombra), inset -1px -1px var(--luz); }
+    .clasico .cuerpo h2 { color: var(--texto); }
+    .clasico .cuerpo h3 { color: var(--texto); background: none; padding: 0 0 2px; border-radius: 0; border-bottom: 1px solid var(--sombra); box-shadow: 0 1px var(--luz); }
+    .clasico .ayuda, .clasico .campo label { color: var(--texto); }
+    .clasico .cuerpo input, .clasico .cuerpo select, .clasico .cuerpo textarea { border: 0; padding: 5px 7px;
+      box-shadow: inset 1px 1px var(--sombra), inset -1px -1px var(--luz), inset 2px 2px var(--negro), inset -2px -2px var(--luz2); }
     .clasico .cuerpo input:focus, .clasico .cuerpo select:focus, .clasico .cuerpo textarea:focus { outline: 1px dotted #000; outline-offset: -4px; }
-    .clasico .tabla { border: 0; background: #fff; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf; padding: 2px; }
-    .clasico .cuerpo th { background: #c0c0c0; border: 0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080; }
-    .clasico .boton { border: 0; border-radius: 0; background: #c0c0c0; padding: 4px 12px;
-      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
-    .clasico .boton:hover { box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
-    .clasico .boton:active { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf; }
+    .clasico .tabla { border: 0; background: var(--campo); box-shadow: inset 1px 1px var(--sombra), inset -1px -1px var(--luz), inset 2px 2px var(--negro), inset -2px -2px var(--luz2); padding: 2px; }
+    .clasico .cuerpo th { background: var(--cara); border: 0; box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra); }
+    .clasico .boton { border: 0; border-radius: 0; background: var(--cara); padding: 4px 12px;
+      box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2); }
+    .clasico .boton:hover { box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2); }
+    .clasico .boton:active { box-shadow: inset 1px 1px var(--negro), inset -1px -1px var(--luz), inset 2px 2px var(--sombra), inset -2px -2px var(--luz2); }
     .clasico .boton:focus-visible { outline: 1px dotted #000; outline-offset: -5px; }
-    .clasico .kpi { border: 0; border-radius: 0; background: #c0c0c0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
+    .clasico .kpi { border: 0; border-radius: 0; background: var(--cara); box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2); }
     .clasico .kpi b { color: #000080; }
-    .clasico .progreso { border: 0; border-radius: 0; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+    .clasico .progreso { border: 0; border-radius: 0; box-shadow: inset 1px 1px var(--sombra), inset -1px -1px var(--luz); }
     .clasico .progreso i { background: repeating-linear-gradient(90deg, #000080 0 8px, transparent 8px 10px); }
     .clasico .cuerpo::-webkit-scrollbar, .clasico .tabla::-webkit-scrollbar { width: 16px; height: 16px; }
-    .clasico .cuerpo::-webkit-scrollbar-track, .clasico .tabla::-webkit-scrollbar-track { background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px; }
-    .clasico .cuerpo::-webkit-scrollbar-thumb, .clasico .tabla::-webkit-scrollbar-thumb { background: #c0c0c0; box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
-    .clasico .barra { background: #c0c0c0; border-top: 0; box-shadow: inset 0 1px #dfdfdf, inset 0 2px #fff; padding: 3px 2px 2px; gap: 3px; }
-    .clasico .inicio { margin-right: 4px; padding: 0 6px; border-radius: 0; color: #000; font-size: 12px; font-style: normal; text-shadow: none; background: #c0c0c0;
-      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
-    .clasico .inicio:hover { background: #c0c0c0; }
-    .clasico .inicio.on { box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf; }
+    .clasico .cuerpo::-webkit-scrollbar-track, .clasico .tabla::-webkit-scrollbar-track { background: repeating-conic-gradient(var(--cara) 0 25%, var(--luz) 0 50%) 0 0 / 2px 2px; }
+    .clasico .cuerpo::-webkit-scrollbar-thumb, .clasico .tabla::-webkit-scrollbar-thumb { background: var(--cara); box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2); }
+    .clasico .barra { background: var(--cara); border-top: 0; box-shadow: inset 0 1px var(--luz2), inset 0 2px var(--luz); padding: 3px 2px 2px; gap: 3px; }
+    .clasico .inicio { margin-right: 4px; padding: 0 6px; border-radius: 0; color: var(--texto); font-size: 12px; font-style: normal; text-shadow: none; background: var(--cara);
+      box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2); }
+    .clasico .inicio:hover { background: var(--cara); }
+    .clasico .inicio.on { box-shadow: inset 1px 1px var(--negro), inset -1px -1px var(--luz), inset 2px 2px var(--sombra), inset -2px -2px var(--luz2); }
     .clasico .inicio svg path:first-child { fill: #000080; }
     .clasico .inicio svg path:last-child { stroke: #fff; }
-    .clasico .tarea { height: 22px; border: 0; border-radius: 0; color: #000; background: #c0c0c0;
-      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf; }
-    .clasico .tarea.activa { font-weight: bold; background: repeating-conic-gradient(#c0c0c0 0 25%, #fff 0 50%) 0 0 / 2px 2px;
-      box-shadow: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf; }
-    .clasico .bandeja { color: #000; background: #c0c0c0; border: 0; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; margin: 1px 0; }
+    .clasico .tarea { height: 22px; border: 0; border-radius: 0; color: var(--texto); background: var(--cara);
+      box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz), inset -2px -2px var(--sombra), inset 2px 2px var(--luz2); }
+    .clasico .tarea.activa { font-weight: bold; background: repeating-conic-gradient(var(--cara) 0 25%, var(--luz) 0 50%) 0 0 / 2px 2px;
+      box-shadow: inset 1px 1px var(--negro), inset -1px -1px var(--luz), inset 2px 2px var(--sombra), inset -2px -2px var(--luz2); }
+    .clasico .bandeja { color: var(--texto); background: var(--cara); border: 0; box-shadow: inset 1px 1px var(--sombra), inset -1px -1px var(--luz); margin: 1px 0; }
     .clasico #mostrarEscritorio { display: none; }
-    .clasico #menuInicio { bottom: 28px; border: 0; border-radius: 0; background: #c0c0c0; padding: 3px;
-      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff, 2px 2px 0 rgba(0,0,0,.3); }
+    .clasico #menuInicio { bottom: 28px; border: 0; border-radius: 0; background: var(--cara); padding: 3px;
+      box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz2), inset -2px -2px var(--sombra), inset 2px 2px var(--luz), 2px 2px 0 rgba(0,0,0,.3); }
     .clasico .mi-cabecera { background: linear-gradient(90deg, #000080, #1084d0); border-bottom: 0; text-shadow: none; }
-    .clasico .mi-lista, .clasico .mi-acciones { background: #c0c0c0; border: 0; }
-    .clasico .mi-acciones button { color: #000; font-weight: normal; }
+    .clasico .mi-lista, .clasico .mi-acciones { background: var(--cara); border: 0; }
+    .clasico .mi-acciones button { color: var(--texto); font-weight: normal; }
     .clasico .mi-lista button:hover, .clasico .mi-acciones button:hover { background: #000080; color: #fff; }
-    .clasico .mi-pie { background: #c0c0c0; border-top: 1px solid #808080; box-shadow: inset 0 1px #fff; }
-    .clasico .mi-pie button { color: #000; }
+    .clasico .mi-pie { background: var(--cara); border-top: 1px solid var(--sombra); box-shadow: inset 0 1px var(--luz); }
+    .clasico .mi-pie button { color: var(--texto); }
     .clasico .mi-pie button:hover { background: #000080; color: #fff; }
     .clasico #bienvenida { background: #008080; }
     .clasico #bienvenida .franja { background: #000080; border: 0; }
     .clasico #bienvenida .centro { background: #008080; }
+
+    body.clasico { --cara: #c0c0c0; --luz: #ffffff; --luz2: #dfdfdf; --sombra: #808080; --negro: #0a0a0a; --texto: #000000; --campo: #ffffff; }
+    .clasico .cuerpo input, .clasico .cuerpo select, .clasico .cuerpo textarea { background: var(--campo); color: var(--texto); }
+    .clasico .cuerpo, .clasico .menubar > div > button, .clasico .desplegable button { color: var(--texto); }
+    .clasico .cuerpo td { border-bottom-color: var(--cara); }
+
+    /* ================= Modo oscuro ================= */
+    body.clasico.oscuro { --cara: #3c3c3c; --luz: #6e6e6e; --luz2: #555555; --sombra: #222222; --negro: #000000; --texto: #ececec; --campo: #1b1b1b; background: #073b3b; }
+    .clasico.oscuro .kpi b { color: #9cc3ff; }
+    .clasico .kpi span { color: var(--texto); }
+    .clasico .progreso { background: var(--campo); }
+    .clasico .menubar > div > button:hover, .clasico .menubar > div.abierto > button, .clasico .desplegable button:hover { color: #fff; }
+    .clasico.oscuro .cuerpo td { border-bottom-color: #2a2a2a; }
+    .clasico.oscuro .bienvenida, .clasico.oscuro #bienvenida .centro { background: #073b3b; }
+    body.oscuro:not(.clasico) .cuerpo { background: #1e2028; color: #e4e6eb; border-color: #3c4a66; }
+    body.oscuro:not(.clasico) .cuerpo h2, body.oscuro:not(.clasico) .cuerpo h3 { color: #9cc3ff; }
+    body.oscuro:not(.clasico) .cuerpo h3 { background: linear-gradient(90deg, #26385e, transparent); }
+    body.oscuro:not(.clasico) .ayuda, body.oscuro:not(.clasico) .campo label { color: #c4c8d0; }
+    body.oscuro:not(.clasico) .cuerpo input, body.oscuro:not(.clasico) .cuerpo select, body.oscuro:not(.clasico) .cuerpo textarea { background: #13151b; color: #e8eaed; border-color: #4a5670; }
+    body.oscuro:not(.clasico) .tabla { border-color: #4a5670; }
+    body.oscuro:not(.clasico) .cuerpo th { background: linear-gradient(#2c3140, #232734); color: #d0d4dc; border-bottom-color: #3c4458; border-right-color: #343a4a; }
+    body.oscuro:not(.clasico) .cuerpo td { border-bottom-color: #2c303a; }
+    body.oscuro:not(.clasico) .boton { background: linear-gradient(#3b4150, #2b303c); color: #e8eaed; border-color: #6a7894; }
+    body.oscuro:not(.clasico) .kpi { background: linear-gradient(#262b36, #1f232c); border-color: #3c4a66; }
+    body.oscuro:not(.clasico) .kpi span { color: #c4c8d0; }
+    body.oscuro:not(.clasico) .kpi b { color: #9cc3ff; }
+    body.oscuro:not(.clasico) .progreso { background: #13151b; }
+    body.oscuro:not(.clasico) .menubar { background: #262a33; border-bottom-color: #3a3f4a; }
+    body.oscuro:not(.clasico) .menubar > div > button, body.oscuro:not(.clasico) .desplegable button { color: #e4e6eb; }
+    body.oscuro:not(.clasico) .desplegable { background: #262a33; border-color: #4a5060; }
+    body.oscuro:not(.clasico) .mi-lista { background: #1e2028; }
+    body.oscuro:not(.clasico) .mi-lista button { color: #e4e6eb; }
+    body.oscuro:not(.clasico) .mi-acciones { background: #263049; }
+    body.oscuro:not(.clasico) .mi-acciones button { color: #cfe0ff; }
   </style>
 </head>
 <body class="clasico">
@@ -256,9 +297,11 @@
       <div class="mi-acciones">
         <button type="button" id="miExportar">Exportar JSON</button>
         <button type="button" id="miImportar">Importar JSON</button>
+        <button type="button" id="miRepo">Cargar datos del repositorio</button>
         <button type="button" id="miFondo">Cambiar fondo de pantalla</button>
         <button type="button" id="miFondoOriginal">Restaurar fondo original</button>
         <button type="button" id="miTema">Tema Windows XP</button>
+        <button type="button" id="miOscuro">Modo oscuro</button>
       </div>
     </div>
     <div class="mi-pie"><button type="button" id="miBloquear"><b aria-hidden="true">⏻</b> Cerrar sesión</button></div>
@@ -532,7 +575,8 @@
     estadosControl: ['Planificado', 'Implementado', 'Verificado'],
     resultados: ['Pendiente', 'Aprobada', 'Fallida'],
     tiposHallazgo: ['Falla', 'Desviación', 'Comportamiento esperado', 'Riesgo'],
-    impactos: ['Bajo', 'Medio', 'Alto']
+    impactos: ['Bajo', 'Medio', 'Alto'],
+    prioridades: ['Alta', 'Media', 'Baja']
   };
 
   // ---------- Íconos propios (SVG) ----------
@@ -706,11 +750,26 @@
     } catch (e) { alert('No se pudo importar: ' + e.message); }
   }
 
+  // Reemplaza lo guardado en este navegador por data/proyecto-16.json del repositorio publicado.
+  async function cargarRepositorio() {
+    cerrarMenu();
+    if (!confirm('Esto reemplaza lo guardado en este navegador por los datos del repositorio. ¿Continuar?')) return;
+    try {
+      const r = await fetch(URL_DATOS, { cache: 'no-store' });
+      if (!r.ok) throw new Error('respuesta ' + r.status);
+      S = unir(plantilla(), await r.json());
+      await guardarLocal(S);
+      estado('Cargado del repositorio');
+      Object.keys(ventanas).forEach(refrescar);
+      actualizarUsuario();
+    } catch (e) { alert('No se pudieron cargar los datos del repositorio: ' + e.message); }
+  }
+
   // ---------- Editores ----------
   let moduloEnRender = null; // módulo que se está dibujando (para refrescar su ventana)
 
   function campoTexto(obj, clave, etiqueta, largo = false) {
-    const opts = { oninput: e => { obj[clave] = e.target.value; cambiado(); } };
+    const opts = { oninput: e => { obj[clave] = e.target.value; cambiado(); if (largo) ajustar(e.target); } };
     const input = largo ? el('textarea', { rows: 4, ...opts }) : el('input', { type: 'text', ...opts });
     input.value = obj[clave] ?? '';
     return el('div', { class: 'campo' }, el('label', {}, etiqueta), input);
@@ -718,8 +777,8 @@
 
   // Lista editable como texto: una línea por elemento.
   function campoLista(obj, clave, etiqueta) {
-    const t = el('textarea', { rows: 4, placeholder: 'Una por línea', oninput: e => {
-      obj[clave] = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); cambiado();
+    const t = el('textarea', { rows: 3, placeholder: 'Una por línea', oninput: e => {
+      obj[clave] = e.target.value.split('\n').map(s => s.trim()).filter(Boolean); cambiado(); ajustar(e.target);
     } });
     t.value = (obj[clave] || []).join('\n');
     return el('div', { class: 'campo' }, el('label', {}, etiqueta), t);
@@ -752,7 +811,7 @@
       return s;
     }
     if (col.t === 'area') {
-      const t = el('textarea', { rows: 2, oninput: e => guardar(e.target.value) });
+      const t = el('textarea', { rows: 1, oninput: e => { guardar(e.target.value); ajustar(e.target); } });
       t.value = valor; return t;
     }
     if (col.t === 'img') {
@@ -775,8 +834,9 @@
     const mod = moduloEnRender;
     const cuerpo = lista.map((fila, i) => el('tr', {},
       cols.map(c => {
-        const ancho = c.w || (c.t === 'sel' ? 130 : c.t === 'date' ? 135 : 0);
-        return el('td', ancho ? { style: 'min-width:' + ancho + 'px' } : {}, celda(fila, c));
+        const ancho = c.w || (c.t === 'sel' ? 150 : c.t === 'date' ? 150 : 0);
+        const estilo = !ancho ? {} : c.t === 'area' ? { style: 'min-width:' + ancho + 'px' } : { style: 'width:' + ancho + 'px;min-width:' + ancho + 'px' };
+        return el('td', estilo, celda(fila, c));
       }),
       el('td', { class: 'acciones' }, el('button', { type: 'button', class: 'boton peligro', title: 'Eliminar fila', onclick: () => {
         if (confirm('¿Eliminar esta fila?')) { lista.splice(i, 1); cambiado(); refrescar(mod); }
@@ -854,21 +914,21 @@
   function vistaProblematica() {
     const p = S.problematica;
     return [
+      el('h3', {}, 'Contexto'),
       campoTexto(S.proyecto, 'tematica', 'Temática de la aplicación del caso'),
-      campoTexto(p, 'contexto', 'Contexto', true),
-      el('div', { class: 'rejilla' },
-        campoLista(p, 'actores', 'Actores'),
-        campoLista(p, 'procesos', 'Procesos afectados'),
-        campoLista(p, 'necesidades', 'Necesidades críticas'),
-        campoLista(p, 'caracteristicas', 'Características clave (3 a 5)'),
-        campoLista(p, 'dependencias', 'Dependencias'),
-        campoLista(p, 'limitaciones', 'Limitaciones')),
+      campoTexto(p, 'contexto', 'Descripción del contexto', true),
+      el('h3', {}, 'Actores y procesos'),
+      el('div', { class: 'rejilla dos' }, campoLista(p, 'actores', 'Actores'), campoLista(p, 'procesos', 'Procesos afectados')),
+      el('h3', {}, 'Necesidades y características'),
+      el('div', { class: 'rejilla dos' }, campoLista(p, 'necesidades', 'Necesidades críticas'), campoLista(p, 'caracteristicas', 'Características clave (3 a 5)')),
+      el('h3', {}, 'Dependencias y limitaciones'),
+      el('div', { class: 'rejilla dos' }, campoLista(p, 'dependencias', 'Dependencias'), campoLista(p, 'limitaciones', 'Limitaciones')),
       el('h3', {}, 'Requerimientos'),
       tabla(S.requerimientos, [
-        { k: 'id', l: 'ID', w: 70 },
-        { k: 'tipo', l: 'Tipo', t: 'sel', o: OPCIONES.tiposReq },
+        { k: 'id', l: 'ID', w: 90 },
+        { k: 'tipo', l: 'Tipo', t: 'sel', o: OPCIONES.tiposReq, w: 160 },
         { k: 'descripcion', l: 'Descripción', t: 'area', w: 320 },
-        { k: 'prioridad', l: 'Prioridad', t: 'sel', o: OPCIONES.impactos }
+        { k: 'prioridad', l: 'Prioridad', t: 'sel', o: OPCIONES.prioridades, w: 120 }
       ], () => ({ id: siguienteId(S.requerimientos, 'RF-'), tipo: 'Funcional', descripcion: '', prioridad: '' }), 'Agregar requerimiento'),
       el('p', { class: 'ayuda', style: 'margin-top:8px' }, 'Usa RF-XX para funcionales y RNF-XX para no funcionales; puedes editar el ID.')
     ];
@@ -1041,9 +1101,26 @@
     moduloEnRender = id;
     v.cuerpo.replaceChildren(el('h2', {}, m.titulo), el('p', { class: 'ayuda' }, m.ayuda), ...[].concat(m.vista()));
     moduloEnRender = null;
+    ajustarTodo(v.cuerpo);
+    indiceSecciones(v.cuerpo);
     v.cuerpo.scrollTop = scroll;
   }
+
+  // Accesos rápidos a cada sección de la ventana (si tiene dos o más subtítulos).
+  function indiceSecciones(cuerpo) {
+    const titulos = [...cuerpo.querySelectorAll('h3')];
+    if (titulos.length < 2) return;
+    const ir = t => cuerpo.scrollTo({ top: t.offsetTop - 10, behavior: 'smooth' });
+    const barra = el('nav', { class: 'indice', 'aria-label': 'Secciones' },
+      titulos.map(t => el('button', { type: 'button', class: 'boton', onclick: () => ir(t) }, '▸ ' + t.textContent)));
+    cuerpo.querySelector('.ayuda').after(barra);
+  }
   function refrescar(id) { if (id && ventanas[id]) dibujar(id); }
+
+  // Los cuadros de texto crecen según su contenido, sin cortarlo.
+  function ajustar(t) { t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; }
+  function ajustarTodo(raiz) { raiz.querySelectorAll('textarea').forEach(ajustar); }
+  const observadorAncho = new ResizeObserver(entradas => entradas.forEach(e => ajustarTodo(e.target)));
 
   function enfocar(id) {
     for (const [k, v] of Object.entries(ventanas)) {
@@ -1079,7 +1156,12 @@
     ventanas[id] = { el: win, cuerpo, tarea };
     document.body.append(win);
     document.getElementById('tareas').append(tarea);
+    const subir = el('button', { type: 'button', class: 'boton subir', title: 'Volver arriba', 'aria-label': 'Volver arriba', hidden: '',
+      onclick: () => cuerpo.scrollTo({ top: 0, behavior: 'smooth' }) }, '▲');
+    win.append(subir);
+    cuerpo.addEventListener('scroll', () => { subir.hidden = cuerpo.scrollTop < 250; });
     arrastrable(win, win.querySelector('.titulo'));
+    observadorAncho.observe(cuerpo);
     dibujar(id);
     enfocar(id);
   }
@@ -1096,10 +1178,27 @@
     return el('div', { class: 'menubar' },
       menu('A', 'rchivo', [item('Exportar JSON', exportar), item('Importar JSON…', () => document.getElementById('archivoImportar').click()), el('hr'), item('Cerrar', () => cerrar(id))]),
       menu('V', 'er', [item('Actualizar', () => refrescar(id)), item('Maximizar o restaurar', () => ventana().classList.toggle('max')), el('hr'),
-        item(document.body.classList.contains('clasico') ? 'Tema Windows XP' : 'Tema clásico', alternarTema)]),
+        item(document.body.classList.contains('clasico') ? 'Tema Windows XP' : 'Tema clásico', alternarTema),
+        item(document.body.classList.contains('oscuro') ? 'Modo claro' : 'Modo oscuro', alternarOscuro)]),
       menu('A', 'yuda', [item('Acerca de ' + m.titulo, () => alert(m.titulo + '\n\n' + m.ayuda))]));
   }
   function cerrarMenusVentana() { document.querySelectorAll('.menubar .abierto').forEach(x => x.classList.remove('abierto')); }
+
+  // ---------- Modo oscuro (funciona con ambos temas) ----------
+  function aplicarOscuro(activo) {
+    document.body.classList.toggle('oscuro', !!activo);
+    document.getElementById('miOscuro').textContent = activo ? 'Modo claro' : 'Modo oscuro';
+  }
+  async function alternarOscuro() {
+    cerrarMenu();
+    const activo = !document.body.classList.contains('oscuro');
+    aplicarOscuro(activo);
+    try { await guardarLocal(activo, 'oscuro'); } catch (e) { /* sin guardado */ }
+    renovarMenus();
+  }
+  function renovarMenus() {
+    for (const [id, v] of Object.entries(ventanas)) v.el.querySelector('.menubar').replaceWith(barraMenus(id, () => v.el));
+  }
 
   // ---------- Tema visual: XP o clásico ----------
   function aplicarTema(tema) {
@@ -1111,10 +1210,7 @@
     const tema = document.body.classList.contains('clasico') ? 'xp' : 'clasico';
     aplicarTema(tema);
     try { await guardarLocal(tema, 'tema'); } catch (e) { /* sin guardado */ }
-    Object.values(ventanas).forEach(v => {
-      const nueva = barraMenus(Object.keys(ventanas).find(k => ventanas[k] === v), () => v.el);
-      v.el.querySelector('.menubar').replaceWith(nueva);
-    });
+    renovarMenus();
   }
 
   function minimizar(id) { const v = ventanas[id]; v.el.hidden = true; v.tarea.classList.remove('activa'); }
@@ -1228,9 +1324,12 @@
     document.getElementById('miBloquear').addEventListener('click', bloquear);
     document.getElementById('miFondo').addEventListener('click', () => { cerrarMenu(); document.getElementById('archivoFondo').click(); });
     document.getElementById('miFondoOriginal').addEventListener('click', fondoOriginal);
+    document.getElementById('miRepo').addEventListener('click', cargarRepositorio);
     document.getElementById('archivoFondo').addEventListener('change', e => { if (e.target.files[0]) cambiarFondo(e.target.files[0]); e.target.value = ''; });
     document.getElementById('mostrarEscritorio').addEventListener('click', mostrarEscritorio);
     document.getElementById('miTema').addEventListener('click', alternarTema);
+    document.getElementById('miOscuro').addEventListener('click', alternarOscuro);
+    try { aplicarOscuro(await leerLocal('oscuro')); } catch (e) { /* modo claro por defecto */ }
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.menubar')) cerrarMenusVentana(); });
     let tema = 'clasico'; // tema por defecto: clásico (estilo Windows 98)
     try { tema = (await leerLocal('tema')) || 'clasico'; } catch (e) { /* sin preferencia guardada */ }
