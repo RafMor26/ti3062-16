@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "marca": "2026-12-07T00:40:00.000Z",
   "proyecto": {
     "nn": "16",
     "estudiante": "Rafael Morales",
@@ -188,8 +189,670 @@
       "prioridad": "Media"
     }
   ],
-  "hitos": [],
-  "tareas": [],
+  "hitos": [
+    {
+      "id": "H1",
+      "nombre": "Base y publicación",
+      "fecha": "2026-11-26"
+    },
+    {
+      "id": "H2",
+      "nombre": "Definición del caso",
+      "fecha": "2026-12-05"
+    },
+    {
+      "id": "H3",
+      "nombre": "Análisis cloud",
+      "fecha": "2026-12-06"
+    },
+    {
+      "id": "H4",
+      "nombre": "Diseño de seguridad",
+      "fecha": "2026-12-06"
+    },
+    {
+      "id": "H5",
+      "nombre": "Sistema de gestión",
+      "fecha": "2026-12-06"
+    },
+    {
+      "id": "H6",
+      "nombre": "Red AWS",
+      "fecha": ""
+    },
+    {
+      "id": "H7",
+      "nombre": "Endurecimiento",
+      "fecha": ""
+    },
+    {
+      "id": "H8",
+      "nombre": "App del caso",
+      "fecha": ""
+    },
+    {
+      "id": "H9",
+      "nombre": "Disponibilidad",
+      "fecha": ""
+    },
+    {
+      "id": "H10",
+      "nombre": "Validación",
+      "fecha": ""
+    },
+    {
+      "id": "H11",
+      "nombre": "Entrega y defensa",
+      "fecha": ""
+    }
+  ],
+  "tareas": [
+    {
+      "id": "T01",
+      "hito": "H1",
+      "nombre": "Revisar la pauta y las guías del profesor",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-11-26",
+      "termino": "2026-11-26",
+      "dependeDe": "",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T02",
+      "hito": "H1",
+      "nombre": "Crear el repositorio público ti3062-16",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-11-26",
+      "termino": "2026-11-26",
+      "dependeDe": "T01",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T03",
+      "hito": "H1",
+      "nombre": "Primer commit: README, JSON de datos e index",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-11-26",
+      "termino": "2026-11-26",
+      "dependeDe": "T02",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T04",
+      "hito": "H1",
+      "nombre": "Conectar Cloudflare Pages (ti3062-16.pages.dev)",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-03",
+      "dependeDe": "T03",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T05",
+      "hito": "H2",
+      "nombre": "Definir la temática de la app del caso",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-05",
+      "termino": "2026-12-05",
+      "dependeDe": "T04",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T06",
+      "hito": "H2",
+      "nombre": "Contexto, actores y procesos afectados",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T05",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T07",
+      "hito": "H2",
+      "nombre": "Necesidades críticas y 3 a 5 características clave",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T06",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T08",
+      "hito": "H2",
+      "nombre": "Requerimientos RF-XX y RNF-XX",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T07",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T09",
+      "hito": "H2",
+      "nombre": "Dependencias y limitaciones",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T08",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T10",
+      "hito": "H3",
+      "nombre": "Elegir al menos 2 alternativas además de AWS y su servicio equivalente",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T09",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T11",
+      "hito": "H3",
+      "nombre": "Costo mensual con la calculadora oficial de cada proveedor",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T10",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T12",
+      "hito": "H3",
+      "nombre": "Tabla comparativa: seguridad, disponibilidad, beneficios, limitaciones y riesgos",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T11",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T13",
+      "hito": "H3",
+      "nombre": "Selección justificada contra RF/RNF y Gobierno TI",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T12",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T14",
+      "hito": "H4",
+      "nombre": "Componentes con control de acceso (usuarios, roles, BD, endpoints)",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-12-06",
+      "termino": "",
+      "dependeDe": "T13",
+      "estado": "En curso"
+    },
+    {
+      "id": "T15",
+      "hito": "H4",
+      "nombre": "Controles NIST: código, riesgo, punto, capa y requerimiento",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "2026-12-06",
+      "termino": "",
+      "dependeDe": "T14",
+      "estado": "En curso"
+    },
+    {
+      "id": "T16",
+      "hito": "H4",
+      "nombre": "Hitos y tareas del proyecto con rol, fechas y dependencias",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "2026-12-06",
+      "termino": "2026-12-06",
+      "dependeDe": "T15",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T17",
+      "hito": "H5",
+      "nombre": "Guardado en el navegador y exportar/importar JSON",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-03",
+      "dependeDe": "T16",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T18",
+      "hito": "H5",
+      "nombre": "Módulo de planificación (hitos y tareas)",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-06",
+      "dependeDe": "T17",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T19",
+      "hito": "H5",
+      "nombre": "Módulo de problemática y requerimientos",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-06",
+      "dependeDe": "T18",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T20",
+      "hito": "H5",
+      "nombre": "Módulo de análisis cloud",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-06",
+      "dependeDe": "T19",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T21",
+      "hito": "H5",
+      "nombre": "Módulo de controles NIST",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-06",
+      "dependeDe": "T20",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T22",
+      "hito": "H5",
+      "nombre": "Módulo de bitácora con evidencias adjuntas",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-06",
+      "dependeDe": "T21",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T23",
+      "hito": "H5",
+      "nombre": "Módulo de validación y cierre",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "",
+      "dependeDe": "T22",
+      "estado": "En curso"
+    },
+    {
+      "id": "T24",
+      "hito": "H5",
+      "nombre": "Panel de resumen con indicadores automáticos",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "2026-12-03",
+      "termino": "2026-12-03",
+      "dependeDe": "T23",
+      "estado": "Hecho"
+    },
+    {
+      "id": "T25",
+      "hito": "H5",
+      "nombre": "Botón que genera el PDF (secciones 0 a 7)",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T24",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T26",
+      "hito": "H6",
+      "nombre": "VPC-16, subredes, Internet Gateway y tablas de rutas",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T25",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T27",
+      "hito": "H6",
+      "nombre": "Security Groups sg-web-16 y sg-bd-16",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T26",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T28",
+      "hito": "H6",
+      "nombre": "Instancias web-16 y bd-16, hostnames y zona justificada",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T27",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T29",
+      "hito": "H6",
+      "nombre": "AMI con paquetes para bd-16 (salida temporal)",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T28",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T30",
+      "hito": "H7",
+      "nombre": "3 grupos, 3 usuarios y directorios por área",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T28",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T31",
+      "hito": "H7",
+      "nombre": "Reglas en /etc/sudoers.d por grupo",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T30",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T32",
+      "hito": "H7",
+      "nombre": "Llaves ED25519 por usuario",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T31",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T33",
+      "hito": "H7",
+      "nombre": "Endurecimiento de sshd_config",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T32",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T34",
+      "hito": "H7",
+      "nombre": "MFA TOTP para el grupo administración",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T33",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T35",
+      "hito": "H7",
+      "nombre": "Volumen LUKS montado en /respaldos",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T34",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T36",
+      "hito": "H7",
+      "nombre": "Reglas de auditd",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T35",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T37",
+      "hito": "H7",
+      "nombre": "UFW en ambas instancias",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T36",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T38",
+      "hito": "H8",
+      "nombre": "Base ti3062_16 con las 10 tablas relacionadas",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T29",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T39",
+      "hito": "H8",
+      "nombre": "Usuario app_16 con privilegios por tabla (sin ALL ni '%')",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T38",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T40",
+      "hito": "H8",
+      "nombre": "App web: cuentas, formularios y vistas de la liga",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T39",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T41",
+      "hito": "H8",
+      "nombre": "Credenciales fuera del código y HTTPS (443)",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T40",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T42",
+      "hito": "H9",
+      "nombre": "Respaldo diario con cron en /respaldos",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T38",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T43",
+      "hito": "H9",
+      "nombre": "Restauración del respaldo probada",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T42",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T44",
+      "hito": "H9",
+      "nombre": "Quitar la salida a Internet de bd-16",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T29",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T45",
+      "hito": "H9",
+      "nombre": "Snapshots de los volúmenes de ambas instancias",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T44",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T46",
+      "hito": "H10",
+      "nombre": "Pruebas P1 a P10 con captura y control NIST",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T44",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T47",
+      "hito": "H10",
+      "nombre": "Pruebas extra para cada control implementado",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T46",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T48",
+      "hito": "H10",
+      "nombre": "Hallazgos clasificados y ligados a RF/RNF y NIST",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T47",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T49",
+      "hito": "H10",
+      "nombre": "Análisis CIA y riesgos residuales con impacto",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T48",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T50",
+      "hito": "H10",
+      "nombre": "Coherencia con Gobierno TI y acciones de mejora",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T49",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T51",
+      "hito": "H11",
+      "nombre": "Cargar bitácora y evidencias en el sistema",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T50",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T52",
+      "hito": "H11",
+      "nombre": "Exportar el JSON final a data/proyecto-16.json",
+      "rol": "Desarrollo",
+      "responsable": "Rafael Morales (dev_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T51",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T53",
+      "hito": "H11",
+      "nombre": "Generar el PDF y revisar que no tenga llaves, QR ni secretos",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T52",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T54",
+      "hito": "H11",
+      "nombre": "Ensayo de defensa: cambiar un dato, regenerar el PDF y repetir pruebas",
+      "rol": "Auditoría",
+      "responsable": "Rafael Morales (aud_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T53",
+      "estado": "Pendiente"
+    },
+    {
+      "id": "T55",
+      "hito": "H11",
+      "nombre": "Infraestructura encendida el día de la defensa",
+      "rol": "Administración",
+      "responsable": "Rafael Morales (adm_16)",
+      "inicio": "",
+      "termino": "",
+      "dependeDe": "T54",
+      "estado": "Pendiente"
+    }
+  ],
   "alternativas": [
     {
       "proveedor": "AWS",
@@ -238,8 +901,316 @@
       "RNF-10"
     ]
   },
-  "componentes": [],
-  "controles": [],
+  "componentes": [
+    {
+      "nombre": "Usuarios del sistema operativo (adm_16, dev_16, aud_16)",
+      "tipo": "Usuario",
+      "controlAcceso": "Un usuario por grupo funcional en cada instancia; acceso solo con llave ED25519 propia; root sin acceso por SSH; la cuenta ubuntu por defecto queda deshabilitada.",
+      "controles": "AC-2, IA-2, IA-5"
+    },
+    {
+      "nombre": "Grupos administracion, desarrollo y auditoria",
+      "tipo": "Rol",
+      "controlAcceso": "Reglas separadas en /etc/sudoers.d: administración con sudo completo, desarrollo solo reinicia y consulta su servicio, auditoría solo lee registros con ausearch, aureport y tail; directorios por área con permisos 2770.",
+      "controles": "AC-5, AC-6, AC-3"
+    },
+    {
+      "nombre": "SSH de administración a web-16 (puerto 22)",
+      "tipo": "Red",
+      "controlAcceso": "Security Group permite el 22 solo desde la IP del administrador (/32) y UFW lo replica; AllowGroups, MaxAuthTries 3 y TOTP obligatorio para el grupo administracion.",
+      "controles": "AC-17, IA-2(1), AC-7, SC-7"
+    },
+    {
+      "nombre": "SSH a bd-16 por bastión",
+      "tipo": "Red",
+      "controlAcceso": "Sin IP pública; el 22 solo acepta conexiones desde sg-web-16; se entra saltando desde web-16 (ssh -J) sin copiar llaves privadas al servidor.",
+      "controles": "AC-17, SC-7"
+    },
+    {
+      "nombre": "Cuentas de la app (manager y organizador)",
+      "tipo": "Usuario",
+      "controlAcceso": "Registro con correo y contraseña guardada con password_hash; sesión con cookie HttpOnly y Secure que expira por inactividad; bloqueo temporal tras intentos fallidos.",
+      "controles": "IA-2, IA-5(1), AC-7, AC-12"
+    },
+    {
+      "nombre": "Roles de la app (manager y organizador)",
+      "tipo": "Rol",
+      "controlAcceso": "El servidor verifica el rol en cada acción: el manager solo modifica su propio equipo; programar partidas, crear temporadas y administrar campeones es exclusivo del organizador (prueba P9).",
+      "controles": "AC-3, AC-6"
+    },
+    {
+      "nombre": "Endpoints web de la app (formularios y vistas)",
+      "tipo": "API / endpoint",
+      "controlAcceso": "Solo por HTTPS (443); requieren sesión válida salvo la tabla de posiciones pública; validan las entradas en el servidor y usan consultas preparadas.",
+      "controles": "SC-8, AC-3, SI-10"
+    },
+    {
+      "nombre": "Endpoint de simulación (/api/simular.php)",
+      "tipo": "API / endpoint",
+      "controlAcceso": "Solo el organizador puede invocarlo; no acepta resultados enviados por el cliente: calcula la partida en el servidor con la semilla y la guarda.",
+      "controles": "AC-3, SI-7, SI-10"
+    },
+    {
+      "nombre": "Base de datos ti3062_16 (MariaDB, puerto 3306)",
+      "tipo": "Base de datos",
+      "controlAcceso": "Escucha solo en la IP privada de bd-16; el Security Group acepta 3306 únicamente desde sg-web-16 y UFW solo desde la IP de web-16; la subred privada no tiene ruta a Internet.",
+      "controles": "SC-7, CM-7, AC-3"
+    },
+    {
+      "nombre": "Usuario de base de datos app_16",
+      "tipo": "Usuario",
+      "controlAcceso": "Exclusivo de la app, con origen la IP de web-16 y privilegios por tabla: sin ALL, sin DELETE y sin UPDATE en partidas, estadisticas, fichajes y registro_cambios; credenciales en /etc/ti3062/db.ini (root:www-data, 640) fuera del código.",
+      "controles": "AC-6, IA-5, SI-7 (prueba P10)"
+    },
+    {
+      "nombre": "Respaldos en /respaldos (volumen LUKS)",
+      "tipo": "Almacenamiento",
+      "controlAcceso": "Volumen cifrado con LUKS montado solo por root; el script de respaldo verifica que esté montado; los archivos se crean con umask 077.",
+      "controles": "SC-28, CP-9"
+    },
+    {
+      "nombre": "Registros de auditoría (auditd, auth.log, registro_cambios)",
+      "tipo": "Registros",
+      "controlAcceso": "Escritos por root y el sistema; el grupo auditoria los lee solo mediante los comandos permitidos en sudoers; la app solo inserta en registro_cambios (sin UPDATE ni DELETE).",
+      "controles": "AU-2, AU-6, AU-9, AU-12"
+    }
+  ],
+  "controles": [
+    {
+      "codigo": "AC-2",
+      "nombre": "Gestión de cuentas",
+      "riesgo": "Cuentas compartidas o huérfanas que impiden saber quién hizo cada cambio.",
+      "punto": "Tres usuarios por instancia, uno por grupo (adm_16, dev_16, aud_16); cuenta ubuntu deshabilitada; una cuenta de app por manager.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-05, RF-01",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AC-3",
+      "nombre": "Aplicación del acceso",
+      "riesgo": "Acceso a datos o funciones sin autorización.",
+      "punto": "Permisos 2770 en los directorios por área; verificación de rol en cada endpoint de la app.",
+      "capa": "Aplicación",
+      "requerimiento": "RF-10, RNF-04",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AC-5",
+      "nombre": "Separación de funciones",
+      "riesgo": "Una sola persona o cuenta puede operar, desarrollar y auditar sin control.",
+      "punto": "Tres grupos con reglas de sudo distintas; organizador y manager con permisos separados en la app.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-05, RNF-07",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AC-6",
+      "nombre": "Mínimo privilegio",
+      "riesgo": "Abuso de privilegios por una cuenta comprometida.",
+      "punto": "Reglas de /etc/sudoers.d con comandos exactos por grupo; app_16 con privilegios por tabla sin UPDATE ni DELETE en partidas.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-02, RNF-04",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AC-7",
+      "nombre": "Intentos de inicio de sesión fallidos",
+      "riesgo": "Ataques de fuerza bruta contra SSH o las cuentas de la app.",
+      "punto": "MaxAuthTries 3 en sshd; bloqueo temporal de la cuenta de la app tras 5 intentos fallidos.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-03, RNF-05",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AC-12",
+      "nombre": "Cierre de sesión",
+      "riesgo": "Sesiones abandonadas que otro puede reutilizar.",
+      "punto": "ClientAliveInterval 300 y ClientAliveCountMax 2 en SSH; expiración de la sesión de la app por inactividad.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AC-17",
+      "nombre": "Acceso remoto",
+      "riesgo": "Acceso remoto no controlado a los servidores.",
+      "punto": "SSH solo con llaves, sin root ni contraseñas, AllowGroups; bd-16 solo por bastión desde web-16.",
+      "capa": "Red",
+      "requerimiento": "RNF-05",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AU-2",
+      "nombre": "Registro de eventos",
+      "riesgo": "Cambios críticos que pasan sin dejar rastro.",
+      "punto": "Reglas de auditd sobre /etc/passwd, sudoers, sshd_config y uso de sudo; registro de accesos SSH.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-07",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AU-3",
+      "nombre": "Contenido de los registros",
+      "riesgo": "Registros sin quién, qué o cuándo, inútiles para investigar.",
+      "punto": "Claves (-k) en cada regla de auditd; tabla registro_cambios con usuario, acción, detalle y fecha.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-07",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AU-6",
+      "nombre": "Revisión y análisis de registros",
+      "riesgo": "Incidentes registrados pero nunca revisados.",
+      "punto": "aud_16 revisa con ausearch y aureport (permitidos en sudoers) y la tabla registro_cambios.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-07",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AU-9",
+      "nombre": "Protección de la información de auditoría",
+      "riesgo": "Alteración o borrado de registros para ocultar un ataque.",
+      "punto": "Registros propiedad de root; auditoría con acceso de solo lectura; app_16 sin UPDATE ni DELETE en registro_cambios.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-07",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "AU-12",
+      "nombre": "Generación de registros",
+      "riesgo": "El servicio de auditoría no está activo o no carga las reglas.",
+      "punto": "auditd habilitado al arranque y reglas cargadas con augenrules; verificación con auditctl -l.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-07",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "CM-6",
+      "nombre": "Parámetros de configuración",
+      "riesgo": "Configuración por defecto insegura.",
+      "punto": "Archivo /etc/ssh/sshd_config.d/10-seguridad.conf; bind-address de MariaDB en la IP privada; UFW con política de denegar entradas.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-01, RNF-05",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "CM-7",
+      "nombre": "Funcionalidad mínima",
+      "riesgo": "Servicios o puertos innecesarios expuestos a Internet.",
+      "punto": "web-16 expone solo 80, 443 y 22 (desde la IP admin); bd-16 solo 3306 y 22 desde web-16.",
+      "capa": "Red",
+      "requerimiento": "RNF-01",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "CP-9",
+      "nombre": "Respaldo del sistema",
+      "riesgo": "Pérdida de la liga por falla, error o borrado.",
+      "punto": "Respaldo diario con mariadb-dump programado en cron, guardado en /respaldos.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-08",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "CP-10",
+      "nombre": "Recuperación y reconstitución",
+      "riesgo": "Tener respaldos que no se pueden restaurar.",
+      "punto": "Restauración probada en una base de prueba y comparación de filas; snapshots de los volúmenes de ambas instancias.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-08, RNF-09",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "IA-2",
+      "nombre": "Identificación y autenticación",
+      "riesgo": "Suplantación de usuarios.",
+      "punto": "Llave ED25519 por usuario del sistema; inicio de sesión de la app con correo y contraseña.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-05, RF-01",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "IA-2(1)",
+      "nombre": "MFA para cuentas privilegiadas",
+      "riesgo": "Robo de la llave del administrador.",
+      "punto": "TOTP con pam_google_authenticator obligatorio para el grupo administracion (Match Group).",
+      "capa": "Identidad",
+      "requerimiento": "RNF-05",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "IA-5",
+      "nombre": "Gestión de autenticadores",
+      "riesgo": "Credenciales débiles, compartidas o expuestas en el código.",
+      "punto": "Llaves ED25519 individuales; credenciales de app_16 en /etc/ti3062/db.ini fuera del repositorio.",
+      "capa": "Identidad",
+      "requerimiento": "RNF-02",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "IA-5(1)",
+      "nombre": "Autenticación basada en contraseña",
+      "riesgo": "Robo de contraseñas guardadas en la base de datos.",
+      "punto": "Contraseñas de la app con password_hash (bcrypt); nunca se guardan en texto plano.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "SC-7",
+      "nombre": "Protección de los límites",
+      "riesgo": "Acceso directo a la base de datos desde Internet.",
+      "punto": "Subred privada sin ruta al Internet Gateway; Security Group 3306 solo desde sg-web-16; UFW en ambas instancias.",
+      "capa": "Red",
+      "requerimiento": "RNF-01",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "SC-8",
+      "nombre": "Confidencialidad en tránsito",
+      "riesgo": "Robo de credenciales o sesiones en la red.",
+      "punto": "Aplicación por HTTPS (443); administración solo por SSH cifrado.",
+      "capa": "Red",
+      "requerimiento": "RNF-06",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "SC-28",
+      "nombre": "Protección de la información en reposo",
+      "riesgo": "Lectura de los respaldos si se roba o copia el volumen.",
+      "punto": "Volumen de respaldos cifrado con LUKS en /respaldos (prueba P8).",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-08",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "SI-7",
+      "nombre": "Integridad del software y la información",
+      "riesgo": "Manipulación de resultados, presupuestos o fichajes.",
+      "punto": "Resultado calculado solo en el servidor con la semilla; app_16 sin UPDATE ni DELETE en partidas y estadísticas (prueba P10).",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-04",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "SI-10",
+      "nombre": "Validación de la información de entrada",
+      "riesgo": "Inyección SQL o datos inválidos que alteran la liga.",
+      "punto": "Consultas preparadas y validación de tipos y rangos en el servidor para cada formulario.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "estado": "Planificado"
+    },
+    {
+      "codigo": "SI-2",
+      "nombre": "Corrección de fallas",
+      "riesgo": "Vulnerabilidades sin parchar en los servidores.",
+      "punto": "apt upgrade antes de crear la AMI de bd-16 y en web-16; parches de bd-16 mediante salida temporal controlada.",
+      "capa": "Proveedor",
+      "requerimiento": "RNF-05",
+      "estado": "Planificado"
+    }
+  ],
   "infraestructura": {
     "region": "us-east-1",
     "zonaDisponibilidad": "",
