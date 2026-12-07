@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" translate="no">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -570,7 +570,7 @@
   const OPCIONES = {
     estadosTarea: ['Pendiente', 'En curso', 'Hecho'],
     tiposReq: ['Funcional', 'Seguridad', 'Disponibilidad', 'Rendimiento'],
-    tiposComponente: ['Usuario', 'Rol', 'Base de datos', 'API / endpoint', 'Red', 'Instancia'],
+    tiposComponente: ['Usuario', 'Rol', 'Base de datos', 'API / endpoint', 'Red', 'Instancia', 'Almacenamiento', 'Registros'],
     capas: ['Identidad', 'Red', 'Aplicación', 'Proveedor'],
     estadosControl: ['Planificado', 'Implementado', 'Verificado'],
     resultados: ['Pendiente', 'Aprobada', 'Fallida'],
@@ -723,6 +723,7 @@
     clearTimeout(temporizador);
     temporizador = setTimeout(async () => {
       S.proyecto.actualizado = hoy();
+      S.marca = new Date().toISOString(); // momento exacto del último cambio
       try { await guardarLocal(S); estado('Guardado'); }
       catch (e) { estado('No se pudo guardar'); console.error(e); }
       ['resumen', 'documento'].forEach(refrescar); // vistas calculadas
@@ -902,7 +903,7 @@
         { k: 'hito', l: 'Hito', t: 'sel', o: () => S.hitos.map(h => h.id) },
         { k: 'nombre', l: 'Tarea', t: 'area', w: 220 },
         { k: 'rol', l: 'Rol', t: 'sel', o: roles },
-        { k: 'responsable', l: 'Responsable', w: 110 },
+        { k: 'responsable', l: 'Responsable', t: 'area', w: 150 },
         { k: 'inicio', l: 'Inicio', t: 'date' },
         { k: 'termino', l: 'Término', t: 'date' },
         { k: 'dependeDe', l: 'Depende de', w: 80 },
@@ -960,19 +961,19 @@
     return [
       el('h3', {}, 'Componentes con control de acceso'),
       tabla(S.componentes, [
-        { k: 'nombre', l: 'Componente', w: 150 },
+        { k: 'nombre', l: 'Componente', t: 'area', w: 190 },
         { k: 'tipo', l: 'Tipo', t: 'sel', o: OPCIONES.tiposComponente },
         { k: 'controlAcceso', l: 'Cómo se controla el acceso', t: 'area', w: 260 },
-        { k: 'controles', l: 'Controles NIST', w: 120 }
+        { k: 'controles', l: 'Controles NIST', t: 'area', w: 140 }
       ], () => ({ nombre: '', tipo: '', controlAcceso: '', controles: '' }), 'Agregar componente'),
       el('h3', {}, 'Controles NIST SP 800-53 Rev. 5'),
       tabla(S.controles, [
         { k: 'codigo', l: 'Código', w: 80 },
-        { k: 'nombre', l: 'Nombre', w: 150 },
+        { k: 'nombre', l: 'Nombre', t: 'area', w: 160 },
         { k: 'riesgo', l: 'Riesgo mitigado', t: 'area', w: 200 },
         { k: 'punto', l: 'Punto de aplicación', t: 'area', w: 170 },
         { k: 'capa', l: 'Capa', t: 'sel', o: OPCIONES.capas },
-        { k: 'requerimiento', l: 'Req.', w: 80 },
+        { k: 'requerimiento', l: 'Req.', t: 'area', w: 110 },
         { k: 'estado', l: 'Estado', t: 'sel', o: OPCIONES.estadosControl }
       ], () => ({ codigo: '', nombre: '', riesgo: '', punto: '', capa: '', requerimiento: '', estado: 'Planificado' }), 'Agregar control')
     ];
@@ -1343,19 +1344,26 @@
 
     let guardado = null;
     try { guardado = await leerLocal(); } catch (e) { /* navegador sin IndexedDB */ }
-    if (guardado) {
+    // Si el repositorio trae datos más nuevos que la copia del navegador, se ofrece cargarlos.
+    let delRepo = null;
+    try {
+      const r = await fetch(URL_DATOS, { cache: 'no-store' });
+      if (r.ok) delRepo = await r.json();
+    } catch (e) { /* sin conexión o abierto como archivo */ }
+    const masNuevo = guardado && delRepo && (delRepo.marca || '') > (guardado.marca || '');
+    if (masNuevo && confirm('El repositorio tiene datos más nuevos (' + delRepo.marca.slice(0, 16).replace('T', ' ') + ') que los guardados en este navegador.\n\n¿Cargarlos? Si cancelas, sigues con tu copia local.')) {
+      S = unir(plantilla(), delRepo);
+      await guardarLocal(S);
+      estado('Actualizado desde el repositorio');
+    } else if (guardado) {
       S = unir(plantilla(), guardado);
       estado('Cargado de este navegador');
+    } else if (delRepo) {
+      S = unir(plantilla(), delRepo);
+      estado('Cargado del repositorio');
     } else {
-      try {
-        const r = await fetch(URL_DATOS, { cache: 'no-store' });
-        if (!r.ok) throw new Error(r.status);
-        S = unir(plantilla(), await r.json());
-        estado('Cargado del repositorio');
-      } catch (e) {
-        S = plantilla();
-        estado('Proyecto nuevo');
-      }
+      S = plantilla();
+      estado('Proyecto nuevo');
     }
     actualizarUsuario();
     let yaEntro = false;
