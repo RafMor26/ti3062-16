@@ -1006,9 +1006,9 @@
       el('h3', {}, 'Evidencias'),
       el('p', { class: 'ayuda' }, 'No subas llaves privadas, secretos o códigos QR de MFA ni códigos de emergencia. Puedes ocultar parte de las IP públicas.'),
       tabla(S.evidencias, [
-        { k: 'id', l: 'ID', w: 60 }, { k: 'titulo', l: 'Título', w: 160 },
-        { k: 'descripcion', l: 'Descripción', t: 'area', w: 220 },
-        { k: 'referencia', l: 'Tarea o control', w: 110 },
+        { k: 'id', l: 'ID', w: 60 }, { k: 'titulo', l: 'Título', t: 'area', w: 180 },
+        { k: 'descripcion', l: 'Descripción', t: 'area', w: 240 },
+        { k: 'referencia', l: 'Tarea o control', t: 'area', w: 130 },
         { k: 'imagen', l: 'Captura', t: 'img', w: 150 }
       ], () => ({ id: siguienteId(S.evidencias, 'E'), titulo: '', descripcion: '', referencia: '', imagen: '' }), 'Agregar evidencia'),
       el('h3', {}, 'Bitácora de implementación'),
