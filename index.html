@@ -4,11 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TI3062-16 · Escritorio del proyecto</title>
+  <!-- ÍCONO DE LA PESTAÑA (favicon): hoy no hay ninguno.
+       Para poner uno, deja el archivo en la carpeta iconos/ y quita los signos de comentario de la línea de abajo.
+       Sirve .ico, .png o .svg (cambia también el type: image/x-icon, image/png o image/svg+xml). -->
+  <!-- <link rel="icon" href="iconos/favicon.ico" type="image/x-icon"> -->
   <style>
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; overflow: hidden; }
     body { font-family: Tahoma, "Segoe UI", Verdana, sans-serif; font-size: 12px; color: #000; background: #3a6ea5; }
     button { font: inherit; }
+    img.ico { object-fit: contain; image-rendering: pixelated; } /* íconos tomados de un archivo (ver ICONOS_ARCHIVO) */
 
     /* ---------- Fondo ---------- */
     #fondo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
@@ -18,10 +23,10 @@
     /* ---------- Íconos del escritorio ---------- */
     #escritorio { position: fixed; inset: 0 0 30px 0; z-index: 1; padding: 6px 4px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(auto-fill, 74px); grid-auto-columns: 76px; gap: 2px 4px; align-content: start; }
     .icono { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 2px; border: 0; background: none; color: #fff; cursor: default; text-align: center; }
-    .icono svg { width: 32px; height: 32px; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.4)); image-rendering: pixelated; }
+    .icono :is(svg, img.ico) { width: 32px; height: 32px; filter: drop-shadow(1px 2px 1px rgba(0,0,0,.4)); image-rendering: pixelated; }
     .icono span { font-size: 11px; line-height: 1.2; padding: 1px 2px; text-shadow: 1px 1px 1px #000, 0 0 2px #000; }
     .icono.sel span, .icono:focus-visible span { background: #316ac5; text-shadow: none; outline: 1px dotted #fff; }
-    .icono.sel svg { filter: drop-shadow(1px 2px 1px rgba(0,0,0,.4)) brightness(.6) sepia(1) hue-rotate(190deg) saturate(4); }
+    .icono.sel :is(svg, img.ico) { filter: drop-shadow(1px 2px 1px rgba(0,0,0,.4)) brightness(.6) sepia(1) hue-rotate(190deg) saturate(4); }
     .icono:focus-visible { outline: none; }
 
     /* ---------- Ventanas ---------- */
@@ -33,7 +38,7 @@
     .titulo { height: 28px; flex: none; display: flex; align-items: center; gap: 5px; padding: 0 2px 0 4px; margin: 0 -3px; border-radius: 7px 7px 0 0; user-select: none; touch-action: none;
       background: linear-gradient(#3f8cf3 0%, #0a63e8 9%, #0055e5 45%, #0059ea 85%, #0346d6 100%); }
     .inactiva .titulo { background: linear-gradient(#a7c0f2 0%, #7c9ce6 12%, #7593e0 50%, #7d9ae3 90%, #6d89d6 100%); }
-    .titulo svg { width: 16px; height: 16px; flex: none; }
+    .titulo :is(svg, img.ico) { width: 16px; height: 16px; flex: none; }
     .titulo .t { flex: 1; font-size: 13px; font-weight: bold; color: #fff; text-shadow: 1px 1px #0a1e6e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .inactiva .titulo .t { color: #d8e4f8; text-shadow: none; }
     .botones { display: flex; gap: 2px; }
@@ -53,13 +58,13 @@
       background: linear-gradient(#5eac56 0%, #3f9c39 10%, #388e32 50%, #3c9c36 85%, #2b7a27 100%); box-shadow: inset -2px 0 3px rgba(0,0,0,.25), 2px 0 4px rgba(0,0,0,.25); }
     .inicio:hover, .inicio.on { background: linear-gradient(#72c06a 0%, #4fb048 10%, #44a33d 50%, #4bb043 85%, #328c2d 100%); }
     .inicio.on { box-shadow: inset 2px 2px 4px rgba(0,0,0,.4); }
-    .inicio svg { width: 20px; height: 20px; filter: drop-shadow(1px 1px 1px rgba(0,0,0,.4)); }
+    .inicio :is(svg, img.ico) { width: 20px; height: 20px; filter: drop-shadow(1px 1px 1px rgba(0,0,0,.4)); }
     #tareas { display: flex; gap: 3px; overflow: hidden; flex: 1; align-items: center; }
     .tarea { height: 24px; width: 160px; flex: none; display: flex; align-items: center; gap: 5px; padding: 0 7px; border-radius: 3px; color: #fff; font-size: 11px; cursor: pointer;
       border: 1px solid #1d4bc0; background: linear-gradient(#5c97f5, #3c81f3 40%, #3a7ef2 80%, #3169de); box-shadow: inset 1px 1px rgba(255,255,255,.3); }
     .tarea:hover { background: linear-gradient(#78aaff, #529aff 40%, #4f95fb 80%, #4280ee); }
     .tarea.activa { background: linear-gradient(#1e52b7, #1a4fbe 50%, #1e57c9); box-shadow: inset 1px 1px 3px rgba(0,0,0,.5); }
-    .tarea svg { width: 16px; height: 16px; flex: none; }
+    .tarea :is(svg, img.ico) { width: 16px; height: 16px; flex: none; }
     .tarea span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bandeja { display: flex; align-items: center; gap: 10px; padding: 0 10px; color: #fff; font-size: 11px;
       background: linear-gradient(#0c8ae6 0%, #19b9f3 5%, #0f9ce8 15%, #109ae8 85%, #0b78cf 100%); border-left: 1px solid #0b5fb6; box-shadow: inset 1px 0 rgba(255,255,255,.35); }
@@ -77,7 +82,7 @@
     .mi-lista { background: #fff; padding: 6px 4px; border-right: 1px solid #95bdee; }
     .mi-acciones { background: #d3e5fa; padding: 6px 4px; }
     .mi-lista button, .mi-acciones button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 6px; border: 0; background: none; cursor: pointer; text-align: left; font-size: 11px; color: #000; }
-    .mi-lista button svg { width: 24px; height: 24px; }
+    .mi-lista button :is(svg, img.ico) { width: 24px; height: 24px; }
     .mi-lista button:hover, .mi-acciones button:hover { background: #316ac5; color: #fff; }
     .mi-acciones button { font-weight: bold; color: #0a246a; padding: 6px; }
     .mi-pie { display: flex; justify-content: flex-end; gap: 6px; padding: 5px 8px; background: linear-gradient(#4282d6, #3168c2 50%, #2b5cb5); }
@@ -101,7 +106,7 @@
     #btnEntrar .nombre { font-size: 18px; display: block; }
     #btnEntrar .sub { font-size: 12px; opacity: .85; }
     .avatar { width: 64px; height: 64px; padding: 3px; border-radius: 6px; background: #fff; border: 2px solid #d8e4f8; flex: none; }
-    .avatar svg { width: 100%; height: 100%; display: block; border-radius: 3px; }
+    .avatar :is(svg, img.ico) { width: 100%; height: 100%; display: block; border-radius: 3px; }
     #btnEntrar:hover .avatar { border-color: #f6c049; }
 
     /* ---------- Contenido de los módulos ---------- */
@@ -164,7 +169,7 @@
     body.clasico { background: #008080; }
     .clasico #fondo { display: none; }
     .clasico .icono.sel span { background: #000080; }
-    .clasico .icono.sel svg { filter: none; opacity: .7; }
+    .clasico .icono.sel :is(svg, img.ico) { filter: none; opacity: .7; }
     .clasico .ventana { background: var(--cara); border: 0; border-radius: 0; padding: 3px;
       box-shadow: inset -1px -1px var(--negro), inset 1px 1px var(--luz2), inset -2px -2px var(--sombra), inset 2px 2px var(--luz), 2px 2px 0 rgba(0,0,0,.25); }
     .clasico .ventana.inactiva { background: var(--cara); }
@@ -262,10 +267,165 @@
     body.oscuro:not(.clasico) .mi-lista button { color: #e4e6eb; }
     body.oscuro:not(.clasico) .mi-acciones { background: #263049; }
     body.oscuro:not(.clasico) .mi-acciones button { color: #cfe0ff; }
+
+    /* ================= Tema Vista (vidrio translúcido, estilo 2007) ================= */
+    body.vista { font-family: "Segoe UI", Tahoma, Verdana, sans-serif; background: #0b2a4a; }
+    #fondoVista { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+    .vista #fondo { display: none; }
+    .vista #fondoVista { display: block; }
+    /* íconos del escritorio */
+    .vista #escritorio { inset: 0 180px 40px 0; padding: 10px 6px; grid-template-rows: repeat(auto-fill, 88px); grid-auto-columns: 86px; gap: 4px 6px; }
+    .vista .icono { gap: 4px; padding: 4px 2px; border: 1px solid transparent; border-radius: 3px; }
+    .vista .icono:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.3); }
+    .vista .icono :is(svg, img.ico) { width: 48px; height: 48px; image-rendering: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+    .vista .icono span { font-size: 12px; text-shadow: 0 1px 2px #000, 0 0 4px rgba(0,0,0,.8); }
+    .vista .icono.sel { background: linear-gradient(rgba(170,210,255,.45), rgba(110,170,240,.35)); border-color: rgba(190,225,255,.85); box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
+    .vista .icono.sel span, .vista .icono:focus-visible span { background: none; outline: 0; }
+    .vista .icono.sel :is(svg, img.ico) { filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+    /* ventanas de vidrio */
+    .vista .ventana { padding: 0 7px 7px; border: 1px solid rgba(0,0,0,.6); border-radius: 8px 8px 5px 5px;
+      background: linear-gradient(115deg, rgba(255,255,255,.38) 0, rgba(255,255,255,.1) 28%, rgba(255,255,255,0) 29%, rgba(255,255,255,0) 58%, rgba(255,255,255,.14) 59%, rgba(255,255,255,0) 74%), rgba(80,140,205,.6);
+      -webkit-backdrop-filter: blur(9px) saturate(1.5); backdrop-filter: blur(9px) saturate(1.5);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 8px 28px rgba(0,0,0,.55); }
+    .vista .ventana.inactiva { background: linear-gradient(115deg, rgba(255,255,255,.25) 0, rgba(255,255,255,.05) 28%, transparent 29%), rgba(160,175,190,.45); border-color: rgba(0,0,0,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 4px 14px rgba(0,0,0,.35); }
+    .vista .ventana.max { height: calc(100% - 40px) !important; border-radius: 0; }
+    .vista .titulo { height: 31px; margin: 0 -3px; padding: 0 0 0 4px; border-radius: 0; background: none; }
+    .vista .titulo :is(svg, img.ico) { width: 18px; height: 18px; image-rendering: auto; }
+    .vista .titulo .t { font-size: 13px; font-weight: normal; color: #000; text-shadow: 0 0 6px #fff, 0 0 10px #fff, 0 0 3px #fff; }
+    .vista .inactiva .titulo .t { color: #333; }
+    .vista .botones { gap: 0; align-self: flex-start; margin-top: -1px; filter: drop-shadow(0 1px 1px rgba(255,255,255,.4)); }
+    .vista .botones button { width: 27px; height: 19px; border: 1px solid rgba(0,0,0,.6); border-left-width: 0; border-radius: 0; font-size: 10px; color: #fff; text-shadow: 0 0 2px #000, 0 0 3px #000;
+      background: linear-gradient(rgba(255,255,255,.55), rgba(255,255,255,.22) 48%, rgba(30,50,80,.25) 52%, rgba(255,255,255,.3)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45); }
+    .vista .botones button:first-child { border-left-width: 1px; border-radius: 0 0 0 5px; }
+    .vista .botones button:hover { background: linear-gradient(rgba(190,235,255,.9), rgba(110,195,245,.7) 48%, rgba(20,120,200,.7) 52%, rgba(90,210,255,.85)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 0 8px rgba(120,210,255,.9); }
+    .vista .botones .cerrar { width: 45px; border-radius: 0 0 5px 0; background: linear-gradient(#e9a99a, #d66a52 48%, #c23c1e 52%, #d9603f); }
+    .vista .botones .cerrar:hover { background: linear-gradient(#ffc3b4, #f07a5c 48%, #e0401c 52%, #ff7a50); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 0 9px rgba(255,120,80,.95); }
+    .vista .inactiva .botones button { opacity: .8; }
+    .vista .menubar { margin: 0; padding: 2px 4px; background: linear-gradient(#fbfdff, #e9f0f8); border: 1px solid rgba(0,0,0,.45); border-bottom: 1px solid #c9d6e5; }
+    .vista .menubar > div > button { font-size: 12px; padding: 2px 8px; border-radius: 3px; }
+    .vista .menubar > div > button:hover, .vista .menubar > div.abierto > button { color: #000; background: linear-gradient(#f1f8fe, #d5ebfb); border-color: #8fb7dd; }
+    .vista .desplegable { background: #f5f6f7; border-color: #979797; border-radius: 0; box-shadow: 2px 3px 6px rgba(0,0,0,.3); padding: 3px; }
+    .vista .desplegable button { font-size: 12px; padding: 4px 22px; border: 1px solid transparent; border-radius: 3px; }
+    .vista .desplegable button:hover { color: #000; background: linear-gradient(#f2f9fe, #d6ecfb); border-color: #a8d3f0; }
+    .vista .cuerpo { border: 1px solid rgba(0,0,0,.5); border-top: 0; }
+    .vista .cuerpo h2 { color: #003399; font-weight: normal; font-size: 22px; }
+    .vista .cuerpo h3 { color: #1e3b6e; font-weight: 600; border-radius: 4px; background: linear-gradient(90deg, #e3eefa, rgba(255,255,255,0)); border-left: 3px solid #4d8fd6; }
+    .vista .cuerpo input, .vista .cuerpo select, .vista .cuerpo textarea { border: 1px solid #abadb3; border-radius: 2px; }
+    .vista .cuerpo input:hover, .vista .cuerpo select:hover, .vista .cuerpo textarea:hover { border-color: #7eb4ea; }
+    .vista .cuerpo input:focus, .vista .cuerpo select:focus, .vista .cuerpo textarea:focus { outline: 0; border-color: #3d8ee0; box-shadow: 0 0 0 1px rgba(61,142,224,.35); }
+    .vista .tabla { border-color: #c5ccd5; border-radius: 3px; }
+    .vista .cuerpo th { background: linear-gradient(#fff 0, #fff 45%, #f4f6f8 46%, #ecf0f4); border-bottom: 1px solid #d5dbe2; border-right: 1px solid #e1e5ea; color: #2a3b55; }
+    .vista .boton { border: 1px solid #707070; border-radius: 3px; color: #000; background: linear-gradient(#f2f2f2 0, #ebebeb 48%, #dcdcdc 52%, #cfcfcf); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+    .vista .boton:hover { border-color: #3c7fb1; background: linear-gradient(#eaf6fd 0, #d9f0fc 48%, #bee6fd 52%, #a7d9f5); box-shadow: inset 0 0 0 1px rgba(255,255,255,.7); }
+    .vista .boton:active { background: linear-gradient(#e5f4fc, #c4e5f6 48%, #98d1ef 52%, #68b3db); border-color: #2c628b; }
+    .vista .boton:disabled { background: #f4f4f4; border-color: #adb2b5; }
+    .vista .kpi { border-color: #c5d5e8; border-radius: 6px; background: linear-gradient(#fff, #eef4fb); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+    .vista .kpi b { color: #003399; font-weight: 600; }
+    .vista .progreso { height: 15px; border: 1px solid #b2b2b2; border-radius: 3px; background: linear-gradient(#f3f3f3, #dcdcdc); }
+    .vista .progreso i { border-radius: 2px; background: linear-gradient(#d6ffd2 0, #8fe48a 40%, #11b11a 52%, #4fcf4a); }
+    /* barra de tareas */
+    .vista .barra { height: 40px; border-top: 1px solid rgba(255,255,255,.3);
+      background: linear-gradient(rgba(255,255,255,.2) 0, rgba(255,255,255,.08) 48%, rgba(0,0,0,.2) 52%, rgba(0,0,0,.35)), rgba(14,22,32,.8);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 -1px 0 rgba(0,0,0,.6); }
+    .vista .inicio { width: 56px; padding: 0; margin: 0 4px 0 2px; justify-content: center; border-radius: 50%; background: none; box-shadow: none; }
+    .vista .inicio:hover, .vista .inicio.on { background: none; }
+    .vista .inicio .txtInicio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .vista .inicio :is(svg, img.ico) { width: 50px; height: 50px; margin-top: -9px; image-rendering: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); transition: filter .2s; }
+    .vista .inicio:hover :is(svg, img.ico), .vista .inicio.on :is(svg, img.ico) { filter: drop-shadow(0 0 7px rgba(120,220,255,.95)) brightness(1.15); }
+    .vista .tarea { height: 32px; width: 168px; border-radius: 3px; font-size: 12px; border: 1px solid rgba(0,0,0,.65); text-shadow: 0 1px 2px #000;
+      background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.07) 48%, rgba(0,0,0,.12) 52%, rgba(255,255,255,.1)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+    .vista .tarea:hover { background: linear-gradient(rgba(255,255,255,.32), rgba(255,255,255,.15) 48%, rgba(0,0,0,.05) 52%, rgba(255,255,255,.2)); }
+    .vista .tarea.activa { background: linear-gradient(rgba(150,210,255,.55), rgba(90,160,235,.35) 48%, rgba(20,70,150,.45) 52%, rgba(80,170,245,.45)); box-shadow: inset 0 0 0 1px rgba(200,235,255,.5), 0 0 6px rgba(90,180,255,.5); }
+    .vista .tarea :is(svg, img.ico) { width: 20px; height: 20px; image-rendering: auto; }
+    .vista .bandeja { font-size: 12px; background: linear-gradient(rgba(255,255,255,.1), rgba(255,255,255,.03) 48%, rgba(0,0,0,.15) 52%, rgba(0,0,0,.05)); border-left: 1px solid rgba(0,0,0,.6); box-shadow: inset 1px 0 rgba(255,255,255,.18); }
+    .vista #mostrarEscritorio { width: 14px; border-left: 1px solid rgba(0,0,0,.6); background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.05) 50%, rgba(0,0,0,.1)); }
+    .vista #mostrarEscritorio:hover { background: linear-gradient(rgba(180,230,255,.6), rgba(100,180,240,.4)); }
+    /* menú de inicio */
+    .vista #menuInicio { bottom: 40px; width: 440px; padding: 8px 8px 6px; border: 1px solid rgba(0,0,0,.75); border-radius: 8px 8px 0 0; overflow: visible;
+      background: linear-gradient(115deg, rgba(255,255,255,.22), rgba(255,255,255,0) 35%), rgba(20,32,46,.86); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.3), 0 6px 22px rgba(0,0,0,.6); }
+    .vista .mi-cabecera { position: absolute; right: 18px; top: -30px; flex-direction: column; gap: 4px; padding: 0; background: none; border: 0; font-size: 13px; font-weight: normal; text-shadow: 0 1px 2px #000; }
+    .vista .mi-cabecera .avatar { width: 62px; height: 62px; padding: 3px; border: 0; border-radius: 6px; background: linear-gradient(rgba(255,255,255,.85), rgba(255,255,255,.35)); box-shadow: 0 0 0 1px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.6); }
+    .vista #nombreMenu { display: none; }
+    .vista .mi-cuerpo { grid-template-columns: 1.15fr 1fr; gap: 8px; }
+    .vista .mi-lista { border: 1px solid rgba(0,0,0,.7); border-radius: 4px; padding: 6px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.6); }
+    .vista .mi-lista button { font-size: 12px; padding: 5px 6px; border: 1px solid transparent; border-radius: 3px; }
+    .vista .mi-lista button :is(svg, img.ico) { width: 28px; height: 28px; image-rendering: auto; }
+    .vista .mi-lista button:hover { color: #000; background: linear-gradient(#eef7fe, #cfe8fb); border-color: #8fc2ea; }
+    .vista .mi-acciones { background: none; padding: 42px 0 4px; }
+    .vista .mi-acciones button, .vista .mi-temas button { font-size: 12px; font-weight: normal; color: #fff; text-shadow: 0 1px 2px #000; padding: 6px 8px; border: 1px solid transparent; border-radius: 3px; }
+    .vista .mi-acciones button:hover { color: #fff; background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.1)); border-color: rgba(255,255,255,.35); }
+    .vista .mi-pie { background: none; padding: 6px 2px 0; }
+    .vista .mi-pie button { font-size: 12px; text-shadow: 0 1px 2px #000; }
+    .vista .mi-pie b { width: 26px; height: 22px; border-radius: 4px; border: 1px solid rgba(0,0,0,.7); background: linear-gradient(#f3a594, #d4553a 48%, #b8300f 52%, #d9583a); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+    /* pantalla de inicio de sesión */
+    .vista #bienvenida { display: flex; flex-direction: column; background: radial-gradient(ellipse 90% 70% at 50% 35%, #2a7fbd 0, #10507f 45%, #062744 100%); }
+    .vista #bienvenida::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse 60% 18% at 30% 78%, rgba(140,220,255,.25), transparent 70%), radial-gradient(ellipse 50% 14% at 75% 22%, rgba(160,255,210,.18), transparent 70%); }
+    .vista #bienvenida .franja.arriba { display: none; }
+    .vista #bienvenida .centro { flex: 1; display: flex; flex-direction: column-reverse; justify-content: center; align-items: center; gap: 26px; background: none; }
+    .vista #bienvenida .linea { display: none; }
+    .vista #bienvenida .izq { text-align: center; padding: 0; }
+    .vista #bienvenida .izq h1 { font-style: normal; font-weight: 300; font-size: 30px; letter-spacing: 1px; }
+    .vista #bienvenida .izq p { opacity: .8; }
+    .vista #btnEntrar { flex-direction: column; gap: 10px; margin: 0; padding: 14px 26px; text-align: center; border: 1px solid transparent; border-radius: 6px; }
+    .vista #btnEntrar:hover { background: linear-gradient(rgba(255,255,255,.18), rgba(255,255,255,.04)); border-color: rgba(255,255,255,.35); }
+    .vista #btnEntrar .nombre { font-size: 20px; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+    .vista #bienvenida .avatar { width: 132px; height: 132px; padding: 6px; border: 0; border-radius: 10px; background: linear-gradient(rgba(255,255,255,.8), rgba(255,255,255,.25)); box-shadow: 0 0 0 1px rgba(255,255,255,.5), 0 6px 18px rgba(0,0,0,.55); }
+    .vista #btnEntrar:hover .avatar { box-shadow: 0 0 0 1px rgba(255,255,255,.8), 0 0 18px rgba(150,220,255,.8); }
+    .vista #bienvenida .franja.abajo { position: relative; justify-content: center; background: none; border: 0; opacity: .75; font-size: 13px; letter-spacing: .5px; }
+    /* barra lateral con gadgets */
+    #lateral { display: none; }
+    .vista #lateral { display: flex; flex-direction: column; gap: 14px; position: fixed; top: 14px; right: 14px; width: 150px; z-index: 2; user-select: none; }
+    .gadget { border-radius: 8px; color: #fff; text-shadow: 0 1px 2px #000; border: 1px solid rgba(0,0,0,.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35), 0 3px 10px rgba(0,0,0,.45);
+      background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.08) 50%, rgba(0,0,0,.15)), rgba(30,50,70,.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+    .gadget.reloj { padding: 8px; border-radius: 50%; width: 130px; height: 130px; align-self: center; }
+    .gadget.reloj svg { width: 100%; height: 100%; display: block; }
+    .gadget.avance { padding: 10px 12px; cursor: pointer; }
+    .gadget.avance:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 0 10px rgba(120,200,255,.7); }
+    .gadget .gt { font-size: 11px; opacity: .85; text-transform: uppercase; letter-spacing: .6px; }
+    .gadget .gv { font-size: 30px; font-weight: 300; line-height: 1.1; }
+    .gadget .gs { font-size: 11px; opacity: .9; margin-top: 2px; }
+    .gadget .progreso { height: 9px; margin-top: 6px; border: 1px solid rgba(0,0,0,.5); background: rgba(0,0,0,.35); }
+    .gadget .progreso i { border-radius: 2px; background: linear-gradient(#d6ffd2 0, #8fe48a 40%, #11b11a 52%, #4fcf4a); }
+    .gadget.fecha { padding: 8px 12px; text-align: center; }
+    .gadget.fecha .gv { font-size: 34px; }
+    /* menú de temas */
+    .mi-temas { display: flex; flex-direction: column; margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(128,128,128,.4); }
+    .mi-temas .gt { font-size: 11px; padding: 2px 6px; opacity: .75; }
+    .mi-temas button { display: flex; width: 100%; padding: 4px 6px; border: 0; background: none; cursor: pointer; text-align: left; font-size: 11px; color: #0a246a; font-weight: bold; }
+    .mi-temas button:hover { background: #316ac5; color: #fff; }
+    .clasico .mi-temas button { color: var(--texto); font-weight: normal; }
+    .clasico .mi-temas button:hover { background: #000080; color: #fff; }
+    .vista .mi-temas { border-top-color: rgba(255,255,255,.2); color: #fff; }
+    .vista .mi-temas button:hover { background: linear-gradient(rgba(255,255,255,.28), rgba(255,255,255,.1)); }
+    /* Vista en modo oscuro */
+    body.vista.oscuro .ventana { background: linear-gradient(115deg, rgba(255,255,255,.2) 0, rgba(255,255,255,.05) 28%, transparent 29%), rgba(25,35,48,.72); }
+    body.vista.oscuro .titulo .t { color: #fff; text-shadow: 0 0 6px #000, 0 0 10px #000; }
+    body.vista.oscuro .menubar { background: linear-gradient(#2c3442, #222833); border-color: rgba(0,0,0,.7); border-bottom-color: #3a4352; }
+    body.vista.oscuro .menubar > div > button:hover, body.vista.oscuro .menubar > div.abierto > button { color: #fff; background: linear-gradient(#3d5a80, #2c4566); border-color: #5a82b5; }
+    body.vista.oscuro .desplegable button:hover { color: #fff; background: linear-gradient(#3d5a80, #2c4566); border-color: #5a82b5; }
+    body.vista.oscuro .boton:hover { color: #fff; background: linear-gradient(#4a6890, #34507a); border-color: #6d9bd4; }
+    body.vista.oscuro .cuerpo h3 { color: #9cc3ff; background: linear-gradient(90deg, #22365a, transparent); border-left-color: #4d8fd6; }
+    body.vista.oscuro .cuerpo h2, body.vista.oscuro .kpi b { color: #9cc3ff; }
+    body.vista.oscuro .mi-lista { border-color: rgba(0,0,0,.8); box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+    body.vista.oscuro .mi-lista button:hover { color: #fff; background: linear-gradient(#3d5a80, #2c4566); border-color: #5a82b5; }
+    @media (max-width: 760px) {
+      .vista #escritorio { inset: 0 0 40px 0; grid-template-columns: repeat(auto-fill, 86px); grid-auto-rows: 90px; }
+      .vista #lateral { display: none; }
+      .vista .ventana { height: calc(100% - 40px) !important; border-radius: 0; }
+      .vista #menuInicio { width: 100%; }
+    }
   </style>
 </head>
-<body class="clasico">
-  <!-- Fondo original: cielo de día sobre el mar -->
+<body class="vista">
+  <!-- ═══ FONDO DE PANTALLA ═══════════════════════════════════════════════════════════
+       El fondo original es un dibujo SVG escrito aquí mismo (cielo, mar y playa); no es un archivo.
+       · Para cambiarlo sin tocar código: menú Inicio → "Cambiar fondo…" (acepta .jpg, .png, .gif, .webp)
+         y "Fondo original" para volver a este. Esa imagen queda guardada solo en tu navegador.
+       · Para cambiarlo en el código: reemplaza todo el <svg id="fondo"> … </svg> por
+         <img id="fondo" src="iconos/fondo.jpg" alt="" aria-hidden="true">  (misma posición y tamaño).
+       ═════════════════════════════════════════════════════════════════════════════════ -->
   <svg id="fondo" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
     <defs>
       <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c64d8"/><stop offset=".55" stop-color="#5aa4f0"/><stop offset=".62" stop-color="#a9d6fb"/></linearGradient>
@@ -286,7 +446,39 @@
     <path d="M0 860 C 300 800, 600 830, 900 880 S 1400 860, 1600 820 L1600 1000 L0 1000Z" fill="#cfefff" opacity=".7"/>
     <path d="M0 880 C 300 822, 600 850, 900 900 S 1400 880, 1600 845 L1600 1000 L0 1000Z" fill="url(#arena)"/>
   </svg>
+  <!-- Fondo original del tema Vista: cintas de luz sobre azul profundo (dibujo SVG propio). -->
+  <svg id="fondoVista" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="vfondo" cx=".45" cy=".4" r=".85"><stop offset="0" stop-color="#1f6aa8"/><stop offset=".45" stop-color="#0d3f73"/><stop offset="1" stop-color="#041a33"/></radialGradient>
+      <linearGradient id="vcinta1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5fe0c8" stop-opacity="0"/><stop offset=".45" stop-color="#7ff0d6" stop-opacity=".75"/><stop offset="1" stop-color="#4cb8ff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="vcinta2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9fd8ff" stop-opacity="0"/><stop offset=".55" stop-color="#c8ecff" stop-opacity=".6"/><stop offset="1" stop-color="#6aa8ff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="vcinta3" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8affb0" stop-opacity="0"/><stop offset=".35" stop-color="#9dffc0" stop-opacity=".45"/><stop offset="1" stop-color="#3fd1ff" stop-opacity="0"/></linearGradient>
+      <filter id="vdifuso"><feGaussianBlur stdDeviation="18"/></filter>
+      <filter id="vfino"><feGaussianBlur stdDeviation="3"/></filter>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#vfondo)"/>
+    <g filter="url(#vdifuso)">
+      <path d="M-100 720 C 250 560, 520 820, 860 640 S 1450 420, 1750 560 L1750 640 C 1450 520, 1180 760, 860 730 S 250 660, -100 800Z" fill="url(#vcinta1)"/>
+      <path d="M-100 420 C 300 300, 620 520, 980 380 S 1500 230, 1750 300 L1750 345 C 1480 300, 1260 470, 980 440 S 320 380, -100 480Z" fill="url(#vcinta2)"/>
+    </g>
+    <g filter="url(#vfino)" fill="none" stroke-linecap="round">
+      <path d="M-50 760 C 280 610, 540 840, 880 680 S 1450 470, 1700 590" stroke="url(#vcinta3)" stroke-width="5"/>
+      <path d="M-50 450 C 320 340, 640 540, 1000 410 S 1500 270, 1700 320" stroke="url(#vcinta2)" stroke-width="3"/>
+      <path d="M-50 800 C 300 660, 560 880, 900 720 S 1460 520, 1700 640" stroke="#bff5ff" stroke-opacity=".35" stroke-width="1.5"/>
+    </g>
+    <g fill="#bfe8ff">
+      <circle cx="1180" cy="250" r="34" opacity=".06"/><circle cx="1260" cy="330" r="18" opacity=".09"/><circle cx="380" cy="230" r="26" opacity=".06"/>
+      <circle cx="1420" cy="760" r="40" opacity=".05"/><circle cx="660" cy="880" r="22" opacity=".07"/><circle cx="240" cy="600" r="12" opacity=".1"/>
+    </g>
+  </svg>
   <div id="fondoImagen" hidden></div>
+
+  <!-- Barra lateral con gadgets (solo en el tema Vista): reloj, fecha y avance del proyecto -->
+  <div id="lateral" aria-label="Gadgets">
+    <div class="gadget reloj" id="gReloj"></div>
+    <div class="gadget fecha" id="gFecha"></div>
+    <div class="gadget avance" id="gAvance" title="Abrir Resumen"></div>
+  </div>
 
   <div id="escritorio" role="list" aria-label="Módulos del proyecto"></div>
 
@@ -300,15 +492,15 @@
         <button type="button" id="miRepo">Cargar datos del repositorio</button>
         <button type="button" id="miFondo">Cambiar fondo de pantalla</button>
         <button type="button" id="miFondoOriginal">Restaurar fondo original</button>
-        <button type="button" id="miTema">Tema Windows XP</button>
         <button type="button" id="miOscuro">Modo oscuro</button>
+        <div class="mi-temas" id="miTemas"></div>
       </div>
     </div>
     <div class="mi-pie"><button type="button" id="miBloquear"><b aria-hidden="true">⏻</b> Cerrar sesión</button></div>
   </div>
 
   <div class="barra">
-    <button class="inicio" id="orbe" type="button" aria-label="Menú de inicio"><span id="logoInicio"></span>Inicio</button>
+    <button class="inicio" id="orbe" type="button" aria-label="Menú de inicio"><span id="logoInicio"></span><span class="txtInicio">Inicio</span></button>
     <div id="tareas"></div>
     <div class="bandeja">
       <span id="estado">Cargando…</span>
@@ -579,48 +771,98 @@
     prioridades: ['Alta', 'Media', 'Baja']
   };
 
-  // ---------- Íconos propios (SVG) ----------
-  // Íconos propios en pixel art (32×32, paleta de 16 colores de la época). Diseños originales.
+  // ═══ ÍCONOS ════════════════════════════════════════════════════════════════════════
+  // ¿QUÉ SON?  Todos los íconos son dibujos SVG escritos en este mismo archivo, no hay archivos
+  //            .ico ni .png. Los de ICONOS se arman con cuadraditos (pixel art de 32×32 píxeles) usando
+  //            la función r(x, y, ancho, alto, color); x e y van de 0 a 31 y el 0,0 es la esquina
+  //            superior izquierda. Los colores son las constantes de abajo (K negro, W blanco, etc.).
+  //
+  // ¿DÓNDE SALE CADA UNO?  El nombre del ícono es el id del módulo, y se usa en el escritorio,
+  //            en la barra de título de su ventana, en la barra de tareas y en el menú Inicio.
+  //            Además: "orbe" = botón Inicio y "avatar" = foto de usuario (bienvenida y menú Inicio).
+  //
+  // DOS JUEGOS DE DIBUJOS:  ICONOS = pixel art 32×32 (temas XP y clásico)
+  //                         ICONOS_VISTA = íconos con brillo 48×48 (tema Vista, el predeterminado)
+  //            Si un nombre no está en ICONOS_VISTA (por ejemplo "avatar"), se usa el de ICONOS.
+  //
+  // ¿CÓMO PONGO UNO MÍO?  Lo más fácil:
+  //            1. Copia tu imagen en la carpeta  iconos/  del repositorio
+  //               (sirve .png, .ico, .svg, .gif, .jpg o .webp; ideal cuadrada, 32×32 o 64×64).
+  //            2. Escribe el nombre del archivo en la lista del tema que quieras, en la línea
+  //               ICONOS_ARCHIVO = temas XP y clásico · ICONOS_ARCHIVO_VISTA = tema Vista
+  //               del ícono que quieres cambiar. Ejemplo:  nist: 'iconos/escudo.png',
+  //            3. Guarda y recarga. Si dejas '' (vacío) se usa el dibujo SVG de siempre.
+  //            También puedes editar el dibujo directamente en ICONOS, más abajo.
+  const ICONOS_ARCHIVO = {
+    proyecto: 'iconos/computer-3.png',        // "Mi proyecto"            · ej.: 'iconos/proyecto.png'
+    resumen: 'iconos/ciadmin_403-0.png',         // "Resumen"                · ej.: 'iconos/resumen.ico'
+    planificacion: 'iconos/calendar-3.png',   // "Planificación"          · ej.: 'iconos/calendario.svg'
+    problematica: '',    // "Problemática"
+    cloud: '',           // "Análisis cloud"
+    nist: '',            // "Controles NIST"
+    implementacion: '',  // "Implementación"
+    validacion: '',      // "Validación"
+    documento: '',       // "Informe PDF"
+    orbe: '',            // logo del botón Inicio (barra de tareas, 20×20)
+    avatar: ''           // foto de usuario (pantalla de bienvenida y menú Inicio; mejor 120×120)
+  };
+  // Imágenes propias solo para el tema Vista (mejor 48×48 o 64×64, con fondo transparente).
+  const ICONOS_ARCHIVO_VISTA = {
+    proyecto: '', resumen: '', planificacion: '', problematica: '', cloud: '', nist: '',
+    implementacion: '', validacion: '', documento: '',
+    orbe: '',     // botón Inicio redondo (mejor 64×64)
+    avatar: ''
+  };
+
+  // Dibujos SVG originales en pixel art (32×32, paleta de 16 colores de la época).
   const K = '#000000', D = '#808080', L = '#c0c0c0', W = '#ffffff', N = '#000080', B = '#0000ff', T = '#008080', C = '#00ffff',
         M = '#800000', R = '#ff0000', Y = '#ffff00', G = '#008000', V = '#00ff00', CAF = '#a0703c', CAO = '#6b4423';
   const r = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
   const px = (...partes) => `<svg viewBox="0 0 32 32" shape-rendering="crispEdges">${partes.join('')}</svg>`;
   const relieve = (x, y, w, h) => r(x, y, w, h, K) + r(x + 1, y + 1, w - 2, h - 2, L) + r(x + 1, y + 1, w - 2, 1, W) + r(x + 1, y + 1, 1, h - 2, W) + r(x + 1, y + h - 2, w - 2, 1, D) + r(x + w - 2, y + 1, 1, h - 2, D);
 
-  const ICONOS = {
+  const ICONOS = {  // ← aquí están los dibujos; cada uno parte con su nombre
+    // ── proyecto: computador con monitor → "Mi proyecto"
     proyecto: px(
       relieve(3, 2, 26, 20), r(6, 5, 20, 13, K), r(7, 6, 18, 11, T), r(8, 7, 7, 1, C), r(8, 8, 3, 1, C),
       r(10, 10, 5, 5, W), r(11, 11, 3, 1, N), r(11, 13, 3, 1, N), r(16, 11, 7, 1, Y), r(16, 13, 5, 1, W), r(23, 19, 3, 1, V),
       r(12, 22, 8, 2, K), r(13, 22, 6, 1, D), relieve(4, 24, 24, 6), r(15, 26, 10, 1, K), r(7, 26, 2, 1, V)),
+    // ── resumen: ventana con gráfico de barras → "Resumen"
     resumen: px(
       r(2, 4, 28, 24, K), r(3, 5, 26, 22, L), r(3, 5, 26, 4, N), r(4, 6, 8, 2, W), r(25, 6, 3, 2, L),
       r(4, 10, 24, 16, W), r(4, 10, 24, 1, D), r(4, 10, 1, 16, D),
       r(6, 18, 6, 8, K), r(7, 19, 4, 6, R), r(13, 13, 6, 13, K), r(14, 14, 4, 11, Y), r(20, 16, 6, 10, K), r(21, 17, 4, 8, G), r(5, 25, 22, 1, K)),
+    // ── planificacion: calendario → "Planificación"
     planificacion: px(
       r(4, 5, 24, 25, K), r(5, 6, 22, 23, W), r(5, 6, 22, 6, R), r(5, 11, 22, 1, M), r(9, 8, 14, 2, W),
       r(9, 2, 3, 6, K), r(10, 3, 1, 4, L), r(20, 2, 3, 6, K), r(21, 3, 1, 4, L),
       r(5, 17, 22, 1, D), r(5, 23, 22, 1, D), r(10, 12, 1, 17, D), r(16, 12, 1, 17, D), r(21, 12, 1, 17, D),
       r(17, 18, 4, 5, N), r(6, 13, 3, 3, L), r(23, 24, 3, 4, L), r(27, 6, 1, 24, D), r(5, 29, 23, 1, D)),
+    // ── problematica: diana con flecha → "Problemática"
     problematica: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges">' +
       `<circle cx="14" cy="18" r="12.5" fill="${K}"/><circle cx="14" cy="18" r="11.5" fill="${R}"/><circle cx="14" cy="18" r="8.5" fill="${W}"/>` +
       `<circle cx="14" cy="18" r="5.5" fill="${R}"/><circle cx="14" cy="18" r="2.5" fill="${W}"/>` +
       `<path d="M14 18L27 5" stroke="${K}" stroke-width="2"/><path d="M24 2h6v6h-2V4h-4z" fill="${Y}" stroke="${K}" stroke-width="1"/>` +
       r(13, 17, 2, 2, K) + '</svg>',
+    // ── cloud: nube con flecha de descarga → "Análisis cloud"
     cloud: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges">' +
       `<circle cx="10" cy="17" r="7" fill="${K}"/><circle cx="17" cy="12" r="8" fill="${K}"/><circle cx="24" cy="17" r="6" fill="${K}"/>` + r(5, 17, 24, 8, K) +
       `<circle cx="10" cy="17" r="6" fill="${W}"/><circle cx="17" cy="12" r="7" fill="${W}"/><circle cx="24" cy="17" r="5" fill="${W}"/>` + r(6, 17, 22, 7, W) +
       r(6, 22, 22, 2, L) + r(12, 7, 5, 1, C) + r(10, 8, 3, 1, C) +
       r(15, 14, 3, 7, K) + r(16, 15, 1, 6, B) + `<path d="M12 20h9l-4.5 6z" fill="${B}" stroke="${K}" stroke-width="1"/>` + '</svg>',
+    // ── nist: escudo con visto bueno → "Controles NIST"
     nist: '<svg viewBox="0 0 32 32" shape-rendering="crispEdges">' +
       `<path d="M16 1L29 5v11c0 7-6 12-13 15C9 28 3 23 3 16V5z" fill="${K}"/>` +
       `<path d="M16 3L27 6.5v9.5c0 6-5 10.5-11 13-6-2.5-11-7-11-13V6.5z" fill="${N}"/>` +
       `<path d="M16 3L5 6.5v9.5c0 6 5 10.5 11 13z" fill="${B}"/>` +
       `<path d="M9 15l5 5 9-10" stroke="${K}" stroke-width="5" fill="none"/><path d="M9 15l5 5 9-10" stroke="${Y}" stroke-width="3" fill="none"/>` + '</svg>',
+    // ── implementacion: servidor (torre) → "Implementación"
     implementacion: px(
       relieve(8, 1, 16, 30), r(11, 5, 10, 5, K), r(12, 6, 8, 3, D), r(12, 7, 5, 1, L), r(18, 7, 1, 1, V),
       r(11, 11, 10, 5, K), r(12, 12, 8, 3, D), r(12, 13, 5, 1, L), r(18, 13, 1, 1, V),
       r(11, 17, 10, 4, K), r(12, 18, 8, 2, D), r(18, 18, 1, 1, Y),
       r(11, 23, 10, 1, D), r(11, 25, 10, 1, D), r(15, 27, 2, 2, K), r(15, 27, 1, 1, V)),
+    // ── validacion: portapapeles con lista → "Validación"
     validacion: px(
       r(5, 3, 22, 28, K), r(6, 4, 20, 26, CAF), r(6, 29, 20, 1, CAO), r(25, 4, 1, 26, CAO),
       r(8, 7, 16, 21, K), r(8, 7, 15, 20, W),
@@ -629,6 +871,7 @@
       r(10, 18, 1, 2, G), r(11, 19, 1, 2, G), r(12, 18, 1, 2, G), r(13, 17, 1, 2, G), r(14, 16, 1, 2, G),
       r(10, 22, 1, 1, R), r(11, 23, 1, 1, R), r(12, 24, 1, 1, R), r(13, 25, 1, 1, R), r(13, 22, 1, 1, R), r(12, 23, 1, 1, R), r(11, 24, 1, 1, R), r(10, 25, 1, 1, R),
       r(16, 11, 6, 1, D), r(16, 18, 6, 1, D), r(16, 24, 5, 1, D)),
+    // ── documento: hoja con etiqueta PDF → "Informe PDF"
     documento: px(
       r(6, 1, 15, 1, K), r(6, 1, 1, 30, K), r(6, 30, 21, 1, K), r(26, 8, 1, 23, K), r(20, 1, 1, 8, K), r(20, 8, 7, 1, K),
       r(21, 2, 1, 1, K), r(22, 3, 1, 1, K), r(23, 4, 1, 1, K), r(24, 5, 1, 1, K), r(25, 6, 1, 1, K), r(26, 7, 1, 1, K),
@@ -636,8 +879,86 @@
       r(9, 11, 13, 1, D), r(9, 14, 15, 1, D), r(9, 17, 11, 1, D),
       r(3, 20, 19, 10, K), r(4, 21, 17, 8, R), r(4, 21, 17, 1, '#ff8080'), r(4, 28, 17, 1, M),
       `<text x="12.5" y="27.5" text-anchor="middle" font-size="7" font-weight="700" fill="${W}" font-family="Tahoma, Verdana, sans-serif">PDF</text>`),
+    // ── orbe: escudo blanco → botón Inicio
     orbe: '<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="#fff" opacity=".95"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="#1d63b8" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    // ── avatar: silueta sobre naranjo → foto de usuario
     avatar: '<svg viewBox="0 0 120 120"><defs><linearGradient id="ia1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e2531c"/></linearGradient><linearGradient id="ia2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ffe3c2"/></linearGradient></defs><rect width="120" height="120" fill="url(#ia1)"/><circle cx="60" cy="46" r="20" fill="url(#ia2)"/><path d="M22 112c4-24 20-36 38-36s34 12 38 36z" fill="url(#ia2)"/><path d="M0 0h120v46C80 30 40 34 0 52z" fill="#fff" opacity=".18"/></svg>'
+  };
+
+  // Dibujos SVG originales para el tema Vista (48×48, con degradados y brillo). Mismos nombres que ICONOS.
+  const lg = (id, c1, c2, vertical = true) => `<linearGradient id="${id}" x1="0" y1="0" x2="${vertical ? 0 : 1}" y2="${vertical ? 1 : 0}"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`;
+  const vs = (defs, cuerpo) => `<svg viewBox="0 0 48 48"><defs>${defs}</defs>${cuerpo}</svg>`;
+  const ICONOS_VISTA = {  // ← dibujos del tema Vista; cada uno parte con su nombre
+    // ── proyecto: monitor plano con ventanas en pantalla → "Mi proyecto"
+    proyecto: vs(lg('a', '#60666e', '#1b1e23') + lg('b', '#8fd8ff', '#0b3f8f') + lg('c', '#eef1f5', '#97a0aa'),
+      '<path d="M19 35h10l2.5 6h-15z" fill="url(#c)"/><ellipse cx="24" cy="42.5" rx="12" ry="2.6" fill="url(#c)" stroke="#6b737c" stroke-width=".8"/>' +
+      '<rect x="2.5" y="5" width="43" height="31" rx="3" fill="url(#a)" stroke="#0e1013"/><rect x="5.5" y="8" width="37" height="25" rx="1" fill="url(#b)"/>' +
+      '<rect x="9" y="12" width="14" height="10" rx="1" fill="#fff" opacity=".9"/><rect x="9" y="12" width="14" height="2.5" fill="#2d7fdc"/>' +
+      '<rect x="25" y="19" width="14" height="10" rx="1" fill="#fff" opacity=".7"/><rect x="25" y="19" width="14" height="2.5" fill="#3aa24a"/>' +
+      '<path d="M5.5 8h37v8C30 12 18 15 5.5 21z" fill="#fff" opacity=".3"/><circle cx="41" cy="34.5" r=".9" fill="#6dff8a"/>'),
+    // ── resumen: tarjeta con gráfico de barras y línea de tendencia → "Resumen"
+    resumen: vs(lg('a', '#ffffff', '#dce5f0') + lg('g', '#a8f08a', '#2c9419') + lg('b', '#94ceff', '#1a5ec6') + lg('o', '#ffd889', '#de7510'),
+      '<rect x="4" y="6" width="40" height="36" rx="4" fill="url(#a)" stroke="#7d8da3"/><path d="M9 36.5h31M9.5 11v26" stroke="#8a97a8" stroke-width="1.2"/>' +
+      '<rect x="12" y="24" width="7" height="12" rx="1" fill="url(#g)" stroke="#2a7a18" stroke-width=".7"/>' +
+      '<rect x="21" y="15" width="7" height="21" rx="1" fill="url(#b)" stroke="#164f9e" stroke-width=".7"/>' +
+      '<rect x="30" y="20" width="7" height="16" rx="1" fill="url(#o)" stroke="#a8580a" stroke-width=".7"/>' +
+      '<path d="M12 21l12-9 8 5 8-8" fill="none" stroke="#d7263d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M4 10a4 4 0 0 1 4-4h32a4 4 0 0 1 4 4v8C30 13 18 14 4 20z" fill="#fff" opacity=".45"/>'),
+    // ── planificacion: calendario con anillos y un día marcado → "Planificación"
+    planificacion: vs(lg('a', '#ffffff', '#dfe6ef') + lg('h', '#78bdff', '#1756bd') + lg('r', '#f4f6f8', '#8c949e', false),
+      '<rect x="5" y="8" width="38" height="35" rx="4" fill="url(#a)" stroke="#6e7f96"/><path d="M5 12a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v7H5z" fill="url(#h)"/>' +
+      '<path d="M5 12a4 4 0 0 1 4-4h30a4 4 0 0 1 4 4v2H5z" fill="#fff" opacity=".3"/>' +
+      '<path d="M9 25.5h30M9 31.5h30M9 37.5h30M16 21v20M23.5 21v20M31 21v20" stroke="#c5cfdc" stroke-width="1"/>' +
+      '<rect x="24.5" y="26.5" width="6" height="4.5" rx="1" fill="#e5352b"/><rect x="9.5" y="32" width="6" height="5" rx="1" fill="#7cc2ff" opacity=".6"/>' +
+      '<rect x="13" y="3.5" width="3.5" height="10" rx="1.7" fill="url(#r)" stroke="#5d6670" stroke-width=".7"/><rect x="31.5" y="3.5" width="3.5" height="10" rx="1.7" fill="url(#r)" stroke="#5d6670" stroke-width=".7"/>'),
+    // ── problematica: diana con flecha clavada → "Problemática"
+    problematica: vs(lg('r', '#ff6b5e', '#a90f0f') + lg('w', '#ffffff', '#e3e3e3') + lg('f', '#7fd0ff', '#1d6fd1'),
+      '<circle cx="22" cy="26" r="19" fill="url(#r)" stroke="#6d0909"/><circle cx="22" cy="26" r="14.5" fill="url(#w)"/><circle cx="22" cy="26" r="10.5" fill="url(#r)"/>' +
+      '<circle cx="22" cy="26" r="6.5" fill="url(#w)"/><circle cx="22" cy="26" r="3" fill="url(#r)"/>' +
+      '<ellipse cx="22" cy="15" rx="15" ry="7" fill="#fff" opacity=".28"/>' +
+      '<path d="M22 26L42 6" stroke="#4a3320" stroke-width="2.4" stroke-linecap="round"/><path d="M38.5 4.5l6-2.5-2.5 6-3.2 1.2-1.5-1.5z" fill="url(#f)" stroke="#164f9e" stroke-width=".7"/>'),
+    // ── cloud: nube brillante con flecha verde → "Análisis cloud"
+    cloud: vs(lg('c', '#ffffff', '#b6d6f5') + lg('g', '#a3f07e', '#23901a'),
+      '<path d="M13 38a9.5 9.5 0 0 1-1-19A12.5 12.5 0 0 1 36 20a8.5 8.5 0 0 1 0 18z" fill="url(#c)" stroke="#5a8cc4" stroke-width="1.2"/>' +
+      '<path d="M13 21a12.5 12.5 0 0 1 22-1C27 18 19 20 12 25z" fill="#fff" opacity=".7"/>' +
+      '<path d="M20.5 21h7v9h5.5L24 40l-9-10h5.5z" fill="url(#g)" stroke="#17650f" stroke-width="1" stroke-linejoin="round"/>' +
+      '<path d="M21.5 22h5v3h-5z" fill="#fff" opacity=".45"/>'),
+    // ── nist: escudo azul con visto bueno dorado → "Controles NIST"
+    nist: vs(lg('s', '#79c0ff', '#0f3a91') + lg('d', '#ffe680', '#e09b00'),
+      '<path d="M24 3l17 6v13c0 11-7.5 19-17 23C14.5 41 7 33 7 22V9z" fill="url(#s)" stroke="#0a2a6b" stroke-width="1.2"/>' +
+      '<path d="M24 5.5L9.5 10.5V22c0 9.5 6.3 16.5 14.5 20.3z" fill="#fff" opacity=".14"/>' +
+      '<path d="M24 5.5l14.5 5V16C30 11 18 12 9.5 18v-7.5z" fill="#fff" opacity=".32"/>' +
+      '<path d="M15 24l6.5 6.5L34 17" fill="none" stroke="#7a4a00" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M15 24l6.5 6.5L34 17" fill="none" stroke="url(#d)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'),
+    // ── implementacion: servidor torre oscuro con luces → "Implementación"
+    implementacion: vs(lg('a', '#2a2e34', '#5b626b', false) + lg('b', '#16181c', '#33383f'),
+      '<rect x="12" y="3" width="24" height="42" rx="3" fill="url(#a)" stroke="#0b0c0e"/><rect x="12" y="3" width="5" height="42" rx="2" fill="#fff" opacity=".1"/>' +
+      '<rect x="16" y="8" width="16" height="4.5" rx="1" fill="url(#b)" stroke="#6b737c" stroke-width=".6"/><rect x="16" y="14.5" width="16" height="4.5" rx="1" fill="url(#b)" stroke="#6b737c" stroke-width=".6"/>' +
+      '<rect x="16" y="21" width="16" height="4.5" rx="1" fill="url(#b)" stroke="#6b737c" stroke-width=".6"/>' +
+      '<circle cx="29.5" cy="10.2" r="1" fill="#56ff76"/><circle cx="29.5" cy="16.7" r="1" fill="#56ff76"/><circle cx="29.5" cy="23.2" r="1" fill="#4ab8ff"/>' +
+      '<path d="M17 30h14M17 32.5h14M17 35h14" stroke="#0e1013" stroke-width="1"/>' +
+      '<circle cx="24" cy="40" r="2.5" fill="#1a1d21" stroke="#7d8690" stroke-width=".7"/><circle cx="24" cy="40" r="1" fill="#59c2ff"/>'),
+    // ── validacion: portapapeles con lista de chequeo → "Validación"
+    validacion: vs(lg('m', '#d79a59', '#87521f') + lg('p', '#ffffff', '#e8edf3') + lg('c', '#f6f7f9', '#a1a8b1'),
+      '<rect x="7" y="5" width="34" height="40" rx="3.5" fill="url(#m)" stroke="#5e3612"/><rect x="11" y="10" width="26" height="32" rx="1" fill="url(#p)" stroke="#a7b0bc" stroke-width=".7"/>' +
+      '<rect x="16.5" y="2" width="15" height="8.5" rx="2.5" fill="url(#c)" stroke="#5d6670" stroke-width=".8"/><rect x="21" y="3.5" width="6" height="2" rx="1" fill="#5d6670"/>' +
+      '<path d="M14 18l2.5 2.5 4.5-5M14 26l2.5 2.5 4.5-5" fill="none" stroke="#22a12b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M14.5 32.5l5 5M19.5 32.5l-5 5" stroke="#d92b2b" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M24 18.5h9M24 26.5h9M24 35h7" stroke="#8d98a6" stroke-width="1.6" stroke-linecap="round"/>'),
+    // ── documento: hoja con banda roja "PDF" → "Informe PDF"
+    documento: vs(lg('p', '#ffffff', '#e3e8ef') + lg('r', '#ff7d6b', '#bd1508'),
+      '<path d="M10 3h20l9 9v33H10z" fill="url(#p)" stroke="#8994a3"/><path d="M30 3v9h9" fill="#d5dbe3" stroke="#8994a3" stroke-linejoin="round"/>' +
+      '<path d="M15 14h11M15 18h19M15 22h19" stroke="#a9b3c0" stroke-width="1.4"/>' +
+      '<rect x="5" y="27" width="32" height="13" rx="2.5" fill="url(#r)" stroke="#7d0d04"/><rect x="5.5" y="27.5" width="31" height="5" rx="2" fill="#fff" opacity=".3"/>' +
+      '<text x="21" y="37.2" text-anchor="middle" font-size="9" font-weight="700" fill="#fff" font-family="Segoe UI, Tahoma, sans-serif">PDF</text>'),
+    // ── orbe: esfera de vidrio con escudo luminoso → botón Inicio (barra de tareas)
+    orbe: '<svg viewBox="0 0 48 48"><defs><radialGradient id="o1" cx=".5" cy=".78" r=".75"><stop offset="0" stop-color="#46c4ff"/><stop offset=".45" stop-color="#0f5ba8"/><stop offset="1" stop-color="#04162e"/></radialGradient>' +
+      '<linearGradient id="o2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>' +
+      '<linearGradient id="o3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8f5ff"/><stop offset="1" stop-color="#6cf0a0"/></linearGradient></defs>' +
+      '<circle cx="24" cy="24" r="22" fill="url(#o1)" stroke="#02101f" stroke-width="1.2"/><circle cx="24" cy="24" r="20.8" fill="none" stroke="#9fdcff" stroke-opacity=".45"/>' +
+      '<path d="M24 12.5l8.5 3v6.5c0 5.5-3.7 9.5-8.5 11.5-4.8-2-8.5-6-8.5-11.5v-6.5z" fill="url(#o3)" opacity=".95"/>' +
+      '<path d="M19.5 22.5l3.2 3.2 6-6.4" fill="none" stroke="#0b3f73" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<ellipse cx="24" cy="13.5" rx="15" ry="9" fill="url(#o2)"/></svg>'
   };
 
   let S = null; // estado completo del proyecto
@@ -671,16 +992,29 @@
     return e;
   }
 
+  // Devuelve el ícono pedido: la imagen de ICONOS_ARCHIVO si tiene una, o si no el dibujo SVG de ICONOS.
   // Los íconos son SVG fijos escritos en este archivo (nunca datos del usuario).
   // Cada copia recibe ids propios para sus degradados, así ninguna depende de otra oculta.
   let copiasIcono = 0;
+  // En el tema Vista se usan los dibujos de ICONOS_VISTA; en XP y clásico, los de ICONOS.
   function icono(nombre) {
-    const n = ++copiasIcono;
-    const svg = (ICONOS[nombre] || '').replace(/id="([^"]+)"/g, `id="$1-${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${n})`);
-    const s = el('span', { 'aria-hidden': 'true', style: 'display:contents' });
-    s.innerHTML = svg;
+    const s = el('span', { 'aria-hidden': 'true', style: 'display:contents', 'data-icono': nombre });
+    llenarIcono(s);
     return s;
   }
+  function llenarIcono(s) {
+    const nombre = s.dataset.icono;
+    const archivo = (temaActual === 'vista' ? ICONOS_ARCHIVO_VISTA : ICONOS_ARCHIVO)[nombre];
+    if (archivo && !s.dataset.fallo) { // imagen propia en la carpeta iconos/
+      // si la imagen no existe o no carga, se vuelve al dibujo SVG
+      s.replaceChildren(el('img', { class: 'ico', src: archivo, alt: '', onerror: () => { s.dataset.fallo = '1'; llenarIcono(s); } }));
+      return;
+    }
+    const n = ++copiasIcono;
+    const fuente = (temaActual === 'vista' && ICONOS_VISTA[nombre]) || ICONOS[nombre] || '';
+    s.innerHTML = fuente.replace(/id="([^"]+)"/g, `id="$1-${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${n})`);
+  }
+  function repintarIconos() { document.querySelectorAll('[data-icono]').forEach(llenarIcono); }
 
   function siguienteId(lista, prefijo, digitos = 2) {
     const n = lista.reduce((m, x) => {
@@ -1179,7 +1513,7 @@
     return el('div', { class: 'menubar' },
       menu('A', 'rchivo', [item('Exportar JSON', exportar), item('Importar JSON…', () => document.getElementById('archivoImportar').click()), el('hr'), item('Cerrar', () => cerrar(id))]),
       menu('V', 'er', [item('Actualizar', () => refrescar(id)), item('Maximizar o restaurar', () => ventana().classList.toggle('max')), el('hr'),
-        item(document.body.classList.contains('clasico') ? 'Tema Windows XP' : 'Tema clásico', alternarTema),
+        ...TEMAS.map(([t, nombre]) => item((t === temaActual ? '● ' : '○ ') + 'Tema ' + nombre, () => elegirTema(t))), el('hr'),
         item(document.body.classList.contains('oscuro') ? 'Modo claro' : 'Modo oscuro', alternarOscuro)]),
       menu('A', 'yuda', [item('Acerca de ' + m.titulo, () => alert(m.titulo + '\n\n' + m.ayuda))]));
   }
@@ -1201,16 +1535,22 @@
     for (const [id, v] of Object.entries(ventanas)) v.el.querySelector('.menubar').replaceWith(barraMenus(id, () => v.el));
   }
 
-  // ---------- Tema visual: XP o clásico ----------
+  // ---------- Tema visual: Vista (predeterminado), XP o clásico ----------
+  const TEMAS = [['vista', 'Windows Vista'], ['xp', 'Windows XP'], ['clasico', 'Clásico (98)']];
+  let temaActual = 'vista';
   function aplicarTema(tema) {
+    if (!TEMAS.some(t => t[0] === tema)) tema = 'vista';
+    temaActual = tema;
     document.body.classList.toggle('clasico', tema === 'clasico');
-    document.getElementById('miTema').textContent = tema === 'clasico' ? 'Tema Windows XP' : 'Tema clásico';
+    document.body.classList.toggle('vista', tema === 'vista');
+    document.getElementById('miTemas').replaceChildren(el('div', { class: 'gt' }, 'Tema'),
+      ...TEMAS.map(([id, nombre]) => el('button', { type: 'button', onclick: () => elegirTema(id) }, (id === tema ? '● ' : '○ ') + nombre)));
+    repintarIconos();
   }
-  async function alternarTema() {
+  async function elegirTema(tema) {
     cerrarMenu();
-    const tema = document.body.classList.contains('clasico') ? 'xp' : 'clasico';
     aplicarTema(tema);
-    try { await guardarLocal(tema, 'tema'); } catch (e) { /* sin guardado */ }
+    try { await guardarLocal(tema, 'tema'); await guardarLocal(true, 'tema2'); } catch (e) { /* sin guardado */ }
     renovarMenus();
   }
 
@@ -1269,6 +1609,34 @@
     document.getElementById('nombreBienvenida').textContent = nombre;
   }
 
+  // Gadgets de la barra lateral (tema Vista)
+  function gadgets() {
+    if (temaActual !== 'vista' || !S) return;
+    const d = new Date();
+    const ang = (v, max) => v / max * 360;
+    const ah = ang(d.getHours() % 12 + d.getMinutes() / 60, 12), am = ang(d.getMinutes() + d.getSeconds() / 60, 60), as = ang(d.getSeconds(), 60);
+    let marcas = '';
+    for (let i = 0; i < 12; i++) marcas += `<rect x="49" y="7" width="2" height="${i % 3 ? 5 : 9}" rx="1" fill="#fff" opacity="${i % 3 ? .6 : .95}" transform="rotate(${i * 30} 50 50)"/>`;
+    document.getElementById('gReloj').innerHTML =
+      `<svg viewBox="0 0 100 100"><defs><radialGradient id="gr1" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#3f8fd6"/><stop offset="1" stop-color="#0a2c55"/></radialGradient></defs>` +
+      `<circle cx="50" cy="50" r="46" fill="url(#gr1)" stroke="rgba(255,255,255,.55)" stroke-width="2"/>${marcas}` +
+      `<rect x="48.5" y="25" width="3" height="27" rx="1.5" fill="#fff" transform="rotate(${ah} 50 50)"/>` +
+      `<rect x="49.2" y="13" width="1.6" height="39" rx=".8" fill="#e8f4ff" transform="rotate(${am} 50 50)"/>` +
+      `<rect x="49.6" y="10" width=".8" height="48" fill="#ff6a4a" transform="rotate(${as} 50 50)"/>` +
+      `<circle cx="50" cy="50" r="3" fill="#ff6a4a"/><ellipse cx="50" cy="30" rx="34" ry="20" fill="#fff" opacity=".12"/></svg>`;
+    document.getElementById('gFecha').replaceChildren(
+      el('div', { class: 'gt' }, d.toLocaleDateString('es-CL', { weekday: 'long' })),
+      el('div', { class: 'gv' }, String(d.getDate())),
+      el('div', { class: 'gs' }, d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' })));
+    const t = S.tareas, hechas = t.filter(x => x.estado === 'Hecho').length, av = t.length ? Math.round(hechas / t.length * 100) : 0;
+    const ctrl = S.controles.filter(c => c.estado === 'Implementado' || c.estado === 'Verificado').length;
+    document.getElementById('gAvance').replaceChildren(
+      el('div', { class: 'gt' }, 'Avance del proyecto'), el('div', { class: 'gv' }, av + '%'),
+      el('div', { class: 'progreso' }, el('i', { style: 'width:' + av + '%' })),
+      el('div', { class: 'gs' }, hechas + ' de ' + t.length + ' tareas'),
+      el('div', { class: 'gs' }, ctrl + ' de ' + S.controles.length + ' controles listos'));
+  }
+
   function reloj() {
     const d = new Date();
     document.getElementById('reloj').replaceChildren(
@@ -1317,7 +1685,8 @@
   // ---------- Inicio ----------
   async function iniciar() {
     crearEscritorio();
-    reloj(); setInterval(reloj, 20000);
+    reloj(); setInterval(reloj, 20000); setInterval(gadgets, 1000);
+    document.getElementById('gAvance').addEventListener('click', () => abrir('resumen'));
     document.getElementById('orbe').addEventListener('click', e => { e.stopPropagation(); alternarMenu(); });
     document.addEventListener('pointerdown', e => { if (!e.target.closest('#menuInicio, #orbe')) cerrarMenu(); });
     document.getElementById('miExportar').addEventListener('click', () => { cerrarMenu(); exportar(); });
@@ -1328,12 +1697,11 @@
     document.getElementById('miRepo').addEventListener('click', cargarRepositorio);
     document.getElementById('archivoFondo').addEventListener('change', e => { if (e.target.files[0]) cambiarFondo(e.target.files[0]); e.target.value = ''; });
     document.getElementById('mostrarEscritorio').addEventListener('click', mostrarEscritorio);
-    document.getElementById('miTema').addEventListener('click', alternarTema);
     document.getElementById('miOscuro').addEventListener('click', alternarOscuro);
     try { aplicarOscuro(await leerLocal('oscuro')); } catch (e) { /* modo claro por defecto */ }
     document.addEventListener('pointerdown', e => { if (!e.target.closest('.menubar')) cerrarMenusVentana(); });
-    let tema = 'clasico'; // tema por defecto: clásico (estilo Windows 98)
-    try { tema = (await leerLocal('tema')) || 'clasico'; } catch (e) { /* sin preferencia guardada */ }
+    let tema = 'vista'; // tema por defecto: Windows Vista
+    try { tema = (await leerLocal('tema2')) ? (await leerLocal('tema')) : 'vista'; } catch (e) { /* sin preferencia guardada */ }
     aplicarTema(tema);
     try { aplicarFondo(await leerLocal('fondo')); } catch (e) { /* sin fondo guardado */ }
     document.getElementById('archivoImportar').addEventListener('change', e => {
