@@ -1,0 +1,5 @@
+# archivos de trabajo de Blender y temporales (no se publican)
+*.blend
+*.blend1
+modelos/_*_tmp.*
+modelos/vista_previa.png
