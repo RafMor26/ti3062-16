@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "marca": "2026-12-07T00:40:00.000Z",
+  "marca": "2026-12-08T22:50:00.000Z",
   "proyecto": {
     "nn": "16",
     "estudiante": "Rafael Morales",
@@ -11,7 +11,7 @@
     "tematica": "Arcana Manager: liga online de managers del MOBA ficticio \"Arcana\"",
     "urlSistema": "https://ti3062-16.pages.dev",
     "urlRepositorio": "https://github.com/RafMor26/ti3062-16",
-    "actualizado": "2026-12-06"
+    "actualizado": "2026-12-08"
   },
   "roles": [
     "Administración",
@@ -131,7 +131,7 @@
     {
       "id": "RNF-01",
       "tipo": "Seguridad",
-      "descripcion": "La base de datos solo acepta conexiones desde web-16: subred privada sin Internet y Security Group con origen sg-web-16.",
+      "descripcion": "La base de datos solo acepta conexiones desde web-16: subred privada sin Internet y Security Group con origen gs-web-16.",
       "prioridad": "Alta"
     },
     {
@@ -528,21 +528,21 @@
       "nombre": "VPC-16, subredes, Internet Gateway y tablas de rutas",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T25",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T27",
       "hito": "H6",
-      "nombre": "Security Groups sg-web-16 y sg-bd-16",
+      "nombre": "Security Groups gs-web-16 y gs-bd-16",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T26",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T28",
@@ -550,10 +550,10 @@
       "nombre": "Instancias web-16 y bd-16, hostnames y zona justificada",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T27",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T29",
@@ -561,10 +561,10 @@
       "nombre": "AMI con paquetes para bd-16 (salida temporal)",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T28",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T30",
@@ -857,7 +857,7 @@
     {
       "proveedor": "AWS",
       "servicio": "Amazon EC2 (2 instancias t3.micro, Ubuntu) en una VPC propia con subred pública y privada, Security Groups, volúmenes EBS gp3 y snapshots. Región us-east-1, la de AWS Academy.",
-      "seguridad": "Security Groups con estado que permiten usar otro grupo como origen (sg-web-16 → 3306 de la BD); NACL por subred; IAM, CloudTrail y cifrado EBS con KMS disponibles en una cuenta normal, pero bloqueados en AWS Academy, por lo que identidad, MFA, cifrado y auditoría se aplican en el sistema operativo.",
+      "seguridad": "Security Groups con estado que permiten usar otro grupo como origen (gs-web-16 → 3306 de la BD); NACL por subred; IAM, CloudTrail y cifrado EBS con KMS disponibles en una cuenta normal, pero bloqueados en AWS Academy, por lo que identidad, MFA, cifrado y auditoría se aplican en el sistema operativo.",
       "disponibilidad": "SLA de 99,5% mensual por instancia individual y 99,99% por región si las instancias se reparten en dos o más zonas. Snapshots de EBS para recuperación. Región en Chile abierta a clientes seleccionados, con disponibilidad general anunciada para fines de 2026.",
       "costoMensualUSD": 15.0,
       "fuenteCosto": "AWS Pricing Calculator: 2 × t3.micro Linux On-Demand, us-east-1 — https://calculator.aws/#/estimate?id=38f5ca8794701a13a60fb183493573c27d35ed0a (Evidencia E01)",
@@ -890,7 +890,7 @@
   ],
   "seleccion": {
     "proveedor": "AWS (Amazon EC2 + VPC) en AWS Academy",
-    "justificacion": "Se selecciona AWS porque cumple todos los requerimientos con los servicios disponibles en el laboratorio: la VPC con subred pública y privada sin salida a Internet y los Security Groups con origen sg-web-16 cubren RNF-01; las instancias EC2 con Ubuntu permiten aplicar en el sistema operativo los controles de identidad, MFA, cifrado LUKS y auditoría (RNF-02, RNF-05, RNF-07, RNF-08), que compensan la ausencia de IAM, CloudTrail y cifrado EBS en AWS Academy; y los snapshots de EBS apoyan RNF-09. Desde Gobierno TI, AWS Academy es un entorno provisto y controlado por la institución, sin costo ni tarjeta personal, con el mismo proveedor de las guías de la asignatura, lo que reduce el riesgo operativo y de errores de configuración. En costo, las tres alternativas son similares para esta carga (AWS 15,00 USD, Azure 16,12 USD y Google Cloud 14,23 USD al mes según sus calculadoras oficiales), y la diferencia de menos de 2 USD no es decisiva; en AWS Academy, además, el costo para el estudiante es cero. Azure y Google Cloud ofrecen un SLA mayor para una VM individual (99,9% frente a 99,5%), cifrado de discos por defecto y regiones en Santiago, pero implican pagar con cuentas personales fuera del marco institucional. La menor disponibilidad de una instancia única en AWS se declara como riesgo residual, y como mejora se propone repartir instancias en dos zonas (SLA regional de 99,99%) y migrar a la región AWS de Chile cuando tenga disponibilidad general, para reducir la latencia y mantener los datos en el país.",
+    "justificacion": "Se selecciona AWS porque cumple todos los requerimientos con los servicios disponibles en el laboratorio: la VPC con subred pública y privada sin salida a Internet y los Security Groups con origen gs-web-16 cubren RNF-01; las instancias EC2 con Ubuntu permiten aplicar en el sistema operativo los controles de identidad, MFA, cifrado LUKS y auditoría (RNF-02, RNF-05, RNF-07, RNF-08), que compensan la ausencia de IAM, CloudTrail y cifrado EBS en AWS Academy; y los snapshots de EBS apoyan RNF-09. Desde Gobierno TI, AWS Academy es un entorno provisto y controlado por la institución, sin costo ni tarjeta personal, con el mismo proveedor de las guías de la asignatura, lo que reduce el riesgo operativo y de errores de configuración. En costo, las tres alternativas son similares para esta carga (AWS 15,00 USD, Azure 16,12 USD y Google Cloud 14,23 USD al mes según sus calculadoras oficiales), y la diferencia de menos de 2 USD no es decisiva; en AWS Academy, además, el costo para el estudiante es cero. Azure y Google Cloud ofrecen un SLA mayor para una VM individual (99,9% frente a 99,5%), cifrado de discos por defecto y regiones en Santiago, pero implican pagar con cuentas personales fuera del marco institucional. La menor disponibilidad de una instancia única en AWS se declara como riesgo residual, y como mejora se propone repartir instancias en dos zonas (SLA regional de 99,99%) y migrar a la región AWS de Chile cuando tenga disponibilidad general, para reducir la latencia y mantener los datos en el país.",
     "requerimientos": [
       "RNF-01",
       "RNF-02",
@@ -923,7 +923,7 @@
     {
       "nombre": "SSH a bd-16 por bastión",
       "tipo": "Red",
-      "controlAcceso": "Sin IP pública; el 22 solo acepta conexiones desde sg-web-16; se entra saltando desde web-16 (ssh -J) sin copiar llaves privadas al servidor.",
+      "controlAcceso": "Sin IP pública; el 22 solo acepta conexiones desde gs-web-16; se entra saltando desde web-16 (ssh -J) sin copiar llaves privadas al servidor.",
       "controles": "AC-17, SC-7"
     },
     {
@@ -953,7 +953,7 @@
     {
       "nombre": "Base de datos ti3062_16 (MariaDB, puerto 3306)",
       "tipo": "Base de datos",
-      "controlAcceso": "Escucha solo en la IP privada de bd-16; el Security Group acepta 3306 únicamente desde sg-web-16 y UFW solo desde la IP de web-16; la subred privada no tiene ruta a Internet.",
+      "controlAcceso": "Escucha solo en la IP privada de bd-16; el Security Group acepta 3306 únicamente desde gs-web-16 y UFW solo desde la IP de web-16; la subred privada no tiene ruta a Internet.",
       "controles": "SC-7, CM-7, AC-3"
     },
     {
@@ -1160,7 +1160,7 @@
       "codigo": "SC-7",
       "nombre": "Protección de los límites",
       "riesgo": "Acceso directo a la base de datos desde Internet.",
-      "punto": "Subred privada sin ruta al Internet Gateway; Security Group 3306 solo desde sg-web-16; UFW en ambas instancias.",
+      "punto": "Subred privada sin ruta al Internet Gateway; Security Group 3306 solo desde gs-web-16; UFW en ambas instancias.",
       "capa": "Red",
       "requerimiento": "RNF-01",
       "estado": "Planificado"
@@ -1213,8 +1213,8 @@
   ],
   "infraestructura": {
     "region": "us-east-1",
-    "zonaDisponibilidad": "",
-    "justificacionZona": "",
+    "zonaDisponibilidad": "us-east-1a",
+    "justificacionZona": "Ambas subredes en us-east-1a: web-16 y bd-16 se comunican en cada consulta, y en la misma zona la latencia es menor y no hay cobro por tráfico entre zonas. El costo es que una falla de la zona deja fuera de servicio todo el sistema; se declara como riesgo residual (CP-10) y la mejora propuesta es repartir en dos zonas.",
     "vpc": {
       "nombre": "VPC-16",
       "cidr": "10.16.0.0/16"
@@ -1237,39 +1237,39 @@
       {
         "nombre": "web-16",
         "subred": "subred-publica-16",
-        "ipPrivada": "",
+        "ipPrivada": "10.16.1.10",
         "funcion": "Aplicación web"
       },
       {
         "nombre": "bd-16",
         "subred": "subred-privada-16",
-        "ipPrivada": "",
+        "ipPrivada": "10.16.2.10",
         "funcion": "Base de datos"
       }
     ],
     "securityGroups": [
       {
-        "grupo": "sg-web-16",
+        "grupo": "gs-web-16",
         "puerto": "80/443",
         "origen": "0.0.0.0/0",
         "motivo": "Publicación de la aplicación"
       },
       {
-        "grupo": "sg-web-16",
+        "grupo": "gs-web-16",
         "puerto": "22",
         "origen": "IP de administración /32",
         "motivo": "Administración por SSH"
       },
       {
-        "grupo": "sg-bd-16",
+        "grupo": "gs-bd-16",
         "puerto": "3306",
-        "origen": "sg-web-16",
+        "origen": "gs-web-16",
         "motivo": "Solo la app accede a la BD"
       },
       {
-        "grupo": "sg-bd-16",
+        "grupo": "gs-bd-16",
         "puerto": "22",
-        "origen": "sg-web-16",
+        "origen": "gs-web-16",
         "motivo": "SSH por bastión"
       }
     ]
