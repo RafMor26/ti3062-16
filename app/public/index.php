@@ -1,0 +1,312 @@
+<?php
+// Arcana Manager · controlador único. Toda la lógica y las reglas de acceso viven en el servidor.
+declare(strict_types=1);
+
+require __DIR__ . '/../src/nucleo.php';
+require __DIR__ . '/../src/vistas.php';
+require __DIR__ . '/../src/simulacion.php';
+
+iniciar_sesion();
+
+try {
+    $p = $_GET['p'] ?? 'inicio';
+    match ($p) {
+        'entrar'   => entrar(),
+        'salir'    => salir(),
+        'inicio'   => inicio(),
+        'equipos'  => equipos(),
+        'partidas' => partidas(),
+        'partida'  => partida(),
+        'programar'=> programar(),
+        'jugar'    => jugar(),
+        'fichajes' => fichajes(),
+        'fichar'   => fichar(),
+        'registro' => registro(),
+        default    => (function () { http_response_code(404); pagina('No encontrado', '<section class="tarjeta"><h2>Página no encontrada</h2></section>'); })(),
+    };
+} catch (Throwable $t) {
+    error_log('arcana: ' . $t->getMessage());
+    http_response_code(500);
+    pagina('Error', '<section class="tarjeta aviso"><h2>Algo salió mal</h2><p>La acción no se pudo completar. Intenta de nuevo.</p></section>');
+}
+
+// ---------- cuentas ----------
+function entrar(): void
+{
+    if (usuario()) ir('inicio');
+    $error = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        exigir_post();
+        $nombre = trim((string)($_POST['usuario'] ?? ''));
+        $clave = (string)($_POST['clave'] ?? '');
+        // Bloqueo por intentos fallidos desde la misma IP: 5 en 10 minutos
+        $fallos = fila("SELECT COUNT(*) AS n FROM registro_cambios WHERE accion = 'entrar' AND resultado = 'denegado'
+                        AND ip = ? AND fecha > NOW() - INTERVAL 10 MINUTE", [ip()])['n'];
+        if ($fallos >= 5) {
+            $error = 'Demasiados intentos fallidos. Espera unos minutos.';
+            registrar('entrar', 'Bloqueado por intentos fallidos: ' . mb_substr($nombre, 0, 40), false);
+        } else {
+            $u = fila('SELECT id, usuario, nombre, rol, hash_clave FROM usuarios WHERE usuario = ?', [$nombre]);
+            if ($u && password_verify($clave, $u['hash_clave'])) {
+                session_regenerate_id(true);
+                unset($u['hash_clave']);
+                $_SESSION['usuario'] = $u;
+                $_SESSION['csrf'] = bin2hex(random_bytes(32));
+                registrar('entrar', 'Inicio de sesión', true);
+                ir('inicio');
+            }
+            registrar('entrar', 'Credenciales inválidas para: ' . mb_substr($nombre, 0, 40), false, $u['id'] ?? null);
+            $error = 'Usuario o clave incorrectos.';
+        }
+    }
+    pagina('Entrar', '<section class="tarjeta entrada"><h1>◆ Arcana Manager</h1><p>Liga de managers del MOBA Arcana</p>'
+        . ($error ? '<p class="mensaje error">' . e($error) . '</p>' : '')
+        . '<form method="post" action="?p=entrar">' . campo_csrf()
+        . '<label>Usuario <input name="usuario" autocomplete="username" required maxlength="40"></label>'
+        . '<label>Clave <input name="clave" type="password" autocomplete="current-password" required></label>'
+        . '<button>Entrar</button></form></section>');
+}
+
+function salir(): void
+{
+    exigir_post();
+    if (usuario()) registrar('salir', 'Cierre de sesión', true);
+    $_SESSION = [];
+    session_regenerate_id(true);
+    ir('entrar');
+}
+
+// ---------- vistas ----------
+function inicio(): void
+{
+    $u = exigir_sesion();
+    $t = temporada_activa();
+    $tabla = filas("SELECT e.id, e.nombre, e.puntos, e.presupuesto, u.nombre AS manager,
+                    (SELECT COUNT(DISTINCT s.partida_id) FROM estadisticas s WHERE s.equipo_id = e.id) AS jugadas,
+                    (SELECT COUNT(DISTINCT s.partida_id) FROM estadisticas s WHERE s.equipo_id = e.id AND s.gano = 1) AS ganadas
+                    FROM equipos e LEFT JOIN usuarios u ON u.id = e.manager_id
+                    WHERE e.temporada_id = ? ORDER BY e.puntos DESC, ganadas DESC, e.nombre", [$t['id']]);
+    $f = [];
+    foreach ($tabla as $i => $e) {
+        $mio = ($e['manager'] ?? null) === $u['nombre'] ? ' <span class="chip">tu equipo</span>' : '';
+        $f[] = [$i + 1, '<a href="?p=equipos#e' . $e['id'] . '">' . e($e['nombre']) . '</a>' . $mio, e($e['manager'] ?? '—'),
+                $e['jugadas'], $e['ganadas'], $e['jugadas'] - $e['ganadas'], '<b>' . $e['puntos'] . '</b>'];
+    }
+    $ult = filas("SELECT p.id, a.nombre AS azul, r.nombre AS rojo, g.nombre AS ganador
+                  FROM partidas p JOIN equipos a ON a.id = p.equipo_azul_id JOIN equipos r ON r.id = p.equipo_rojo_id
+                  JOIN (SELECT DISTINCT partida_id, equipo_id FROM estadisticas WHERE gano = 1) w ON w.partida_id = p.id
+                  JOIN equipos g ON g.id = w.equipo_id ORDER BY p.id DESC LIMIT 5");
+    $lu = array_map(fn($r) => ['<a href="?p=partida&id=' . $r['id'] . '">#' . $r['id'] . '</a>', e($r['azul']) . ' vs ' . e($r['rojo']), '🏆 ' . e($r['ganador'])], $ult);
+    pagina('Liga', '<section class="tarjeta"><h2>' . e($t['nombre']) . '</h2><p class="sub">Del ' . e($t['inicio']) . ' al ' . e($t['termino'])
+        . ' · victoria = 3 puntos</p>' . tabla_html(['#', 'Equipo', 'Manager', 'PJ', 'PG', 'PP', 'Pts'], $f) . '</section>'
+        . '<section class="tarjeta"><h2>Últimos resultados</h2>' . tabla_html(['Partida', 'Enfrentamiento', 'Ganador'], $lu) . '</section>');
+}
+
+function equipos(): void
+{
+    $u = exigir_sesion();
+    $t = temporada_activa();
+    $html = '';
+    foreach (filas('SELECT e.*, u.nombre AS manager FROM equipos e LEFT JOIN usuarios u ON u.id = e.manager_id WHERE e.temporada_id = ? ORDER BY e.nombre', [$t['id']]) as $e) {
+        $js = filas("SELECT alias, rol, habilidad, valor FROM jugadores WHERE equipo_id = ?
+                     ORDER BY FIELD(rol,'superior','jungla','central','inferior','soporte'), habilidad DESC", [$e['id']]);
+        $f = array_map(fn($j) => [e($j['alias']), e($j['rol']), $j['habilidad'], $j['valor']], $js);
+        $html .= '<section class="tarjeta" id="e' . $e['id'] . '"><h2>' . e($e['nombre'])
+            . ((int)$e['manager_id'] === (int)$u['id'] ? ' <span class="chip">tu equipo</span>' : '') . '</h2>'
+            . '<p class="sub">Manager: ' . e($e['manager'] ?? 'sin asignar') . ' · Presupuesto: ' . $e['presupuesto'] . ' · Puntos: ' . $e['puntos'] . '</p>'
+            . tabla_html(['Jugador', 'Rol', 'Habilidad', 'Valor'], $f) . '</section>';
+    }
+    pagina('Equipos', '<div class="rejilla">' . $html . '</div>');
+}
+
+function partidas(): void
+{
+    $u = exigir_sesion();
+    $t = temporada_activa();
+    $ps = filas("SELECT p.id, p.programada, a.nombre AS azul, r.nombre AS rojo,
+                 (SELECT COUNT(*) FROM estadisticas s WHERE s.partida_id = p.id) AS filas
+                 FROM partidas p JOIN equipos a ON a.id = p.equipo_azul_id JOIN equipos r ON r.id = p.equipo_rojo_id
+                 WHERE p.temporada_id = ? ORDER BY p.programada DESC, p.id DESC", [$t['id']]);
+    $f = [];
+    foreach ($ps as $x) {
+        $estado = $x['filas'] ? '<span class="chip ok">jugada</span>' : '<span class="chip">programada</span>';
+        $accion = '<a href="?p=partida&id=' . $x['id'] . '">ver</a>';
+        if (!$x['filas'] && $u['rol'] === 'organizador') {
+            $accion .= ' <form method="post" action="?p=jugar" class="enlinea">' . campo_csrf()
+                . '<input type="hidden" name="id" value="' . $x['id'] . '"><button>Jugar</button></form>';
+        }
+        $f[] = ['#' . $x['id'], e($x['programada']), e($x['azul']) . ' <i>vs</i> ' . e($x['rojo']), $estado, $accion];
+    }
+    $form = '';
+    if ($u['rol'] === 'organizador') {
+        $opc = '';
+        foreach (filas('SELECT id, nombre FROM equipos WHERE temporada_id = ? ORDER BY nombre', [$t['id']]) as $e) {
+            $opc .= '<option value="' . $e['id'] . '">' . e($e['nombre']) . '</option>';
+        }
+        $form = '<section class="tarjeta"><h2>Programar partida</h2><form method="post" action="?p=programar" class="fila">' . campo_csrf()
+            . '<label>Lado azul <select name="azul" required>' . $opc . '</select></label>'
+            . '<label>Lado rojo <select name="rojo" required>' . $opc . '</select></label>'
+            . '<label>Fecha <input type="datetime-local" name="fecha" required></label><button>Programar</button></form>'
+            . '<p class="sub">La semilla del resultado la genera el servidor; nadie la elige ni la ve antes del partido.</p></section>';
+    }
+    pagina('Partidas', $form . '<section class="tarjeta"><h2>Calendario</h2>' . tabla_html(['ID', 'Fecha', 'Enfrentamiento', 'Estado', ''], $f) . '</section>');
+}
+
+function partida(): void
+{
+    exigir_sesion();
+    $id = entero($_GET['id'] ?? 0);
+    $p = fila("SELECT p.*, a.nombre AS azul, r.nombre AS rojo, u.nombre AS creador FROM partidas p
+               JOIN equipos a ON a.id = p.equipo_azul_id JOIN equipos r ON r.id = p.equipo_rojo_id
+               JOIN usuarios u ON u.id = p.creada_por WHERE p.id = ?", [$id]);
+    if (!$p) { http_response_code(404); pagina('Partida', '<section class="tarjeta"><h2>Partida no encontrada</h2></section>'); return; }
+    $st = filas("SELECT s.*, j.alias, j.rol, c.nombre AS campeon, c.clase, c.elemento FROM estadisticas s
+                 JOIN jugadores j ON j.id = s.jugador_id JOIN campeones c ON c.id = s.campeon_id
+                 WHERE s.partida_id = ? ORDER BY s.equipo_id = ? DESC, FIELD(j.rol,'superior','jungla','central','inferior','soporte')",
+                [$id, $p['equipo_azul_id']]);
+    $cab = '<section class="tarjeta"><h2>Partida #' . $p['id'] . ': <span class="azul">' . e($p['azul']) . '</span> vs <span class="rojo">' . e($p['rojo']) . '</span></h2>'
+         . '<p class="sub">Programada para ' . e($p['programada']) . ' por ' . e($p['creador']) . '</p>';
+    if (!$st) { pagina('Partida', $cab . '<p>Aún no se juega.</p></section>'); return; }
+    $r = simular($p, recuperar_quintetos($p));
+    $ok = verificar_partida($p);
+    $ganador = $r['ganador'] === 'azul' ? $p['azul'] : $p['rojo'];
+    $filas = [];
+    $datosAnim = [];
+    foreach ($st as $s) {
+        $lado = (int)$s['equipo_id'] === (int)$p['equipo_azul_id'] ? 'azul' : 'rojo';
+        $filas[] = ['<span class="' . $lado . '">●</span> ' . e($s['alias']), e($s['rol']), e($s['campeon']) . ' <small>' . e($s['clase']) . ' · ' . e($s['elemento']) . '</small>',
+                    $s['asesinatos'] . ' / ' . $s['muertes'] . ' / ' . $s['asistencias'], number_format((int)$s['oro'], 0, ',', '.'), $s['gano'] ? '🏆' : ''];
+        $datosAnim[] = ['l' => $lado, 'k' => (int)$s['asesinatos'], 'a' => e($s['alias'])];
+    }
+    $dr = implode(' · ', array_map(fn($d) => '<span class="' . $d['lado'] . '">' . e($d['elemento']) . '</span>', $r['dracos']));
+    pagina('Partida #' . $p['id'], $cab
+        . '<p class="resultado">Ganó <b>' . e($ganador) . '</b> en ' . $r['minutos'] . ' minutos · Dracos: ' . $dr . '</p>'
+        . '<canvas id="mapa" width="520" height="260" data-partida="' . e(json_encode($datosAnim)) . '" data-ganador="' . $r['ganador'] . '"></canvas>'
+        . tabla_html(['Jugador', 'Rol', 'Campeón', 'K / D / A', 'Oro', ''], $filas)
+        . '<p class="verificacion ' . ($ok ? 'ok' : 'error') . '">' . ($ok
+            ? '✔ Resultado verificado: recalculado con la semilla del servidor, coincide con lo guardado.'
+            : '✖ El resultado guardado NO coincide con la semilla: posible alteración.') . '</p></section>'
+        . '<script src="animacion.js"></script>');
+}
+
+/** Planteles que realmente jugaron (desde el draft guardado). */
+function recuperar_quintetos(array $p): array
+{
+    $q = ['azul' => [], 'rojo' => []];
+    foreach (filas('SELECT d.equipo_id, j.id, j.alias, j.rol, j.habilidad FROM draft d JOIN jugadores j ON j.id = d.jugador_id
+                    WHERE d.partida_id = ? ORDER BY d.orden', [$p['id']]) as $d) {
+        $q[(int)$d['equipo_id'] === (int)$p['equipo_azul_id'] ? 'azul' : 'rojo'][] = ['id' => $d['id'], 'alias' => $d['alias'], 'rol' => $d['rol'], 'habilidad' => $d['habilidad']];
+    }
+    return $q;
+}
+
+function fichajes(): void
+{
+    $u = exigir_sesion();
+    $t = temporada_activa();
+    $mio = fila('SELECT * FROM equipos WHERE manager_id = ? AND temporada_id = ?', [$u['id'], $t['id']]);
+    $libres = filas('SELECT id, alias, rol, habilidad, valor FROM jugadores WHERE equipo_id IS NULL ORDER BY valor DESC');
+    $f = [];
+    foreach ($libres as $j) {
+        $btn = '';
+        if ($mio) {
+            $btn = '<form method="post" action="?p=fichar" class="enlinea">' . campo_csrf()
+                . '<input type="hidden" name="jugador" value="' . $j['id'] . '"><button'
+                . ($mio['presupuesto'] < $j['valor'] ? ' disabled title="Presupuesto insuficiente"' : '') . '>Fichar</button></form>';
+        }
+        $f[] = [e($j['alias']), e($j['rol']), $j['habilidad'], $j['valor'], $btn];
+    }
+    $hist = filas('SELECT f.fecha, j.alias, d.nombre AS destino, f.monto, u.nombre AS quien FROM fichajes f
+                   JOIN jugadores j ON j.id = f.jugador_id JOIN equipos d ON d.id = f.equipo_destino_id
+                   JOIN usuarios u ON u.id = f.usuario_id ORDER BY f.id DESC LIMIT 20');
+    $h = array_map(fn($x) => [e($x['fecha']), e($x['alias']), e($x['destino']), $x['monto'], e($x['quien'])], $hist);
+    $info = $mio ? '<p class="sub">Tu equipo: <b>' . e($mio['nombre']) . '</b> · presupuesto disponible: <b>' . $mio['presupuesto'] . '</b></p>'
+                 : '<p class="sub">Solo los managers pueden fichar para su propio equipo.</p>';
+    pagina('Fichajes', '<section class="tarjeta"><h2>Agentes libres</h2>' . $info . tabla_html(['Jugador', 'Rol', 'Habilidad', 'Valor', ''], $f) . '</section>'
+        . '<section class="tarjeta"><h2>Historial de fichajes</h2>' . tabla_html(['Fecha', 'Jugador', 'Equipo', 'Monto', 'Realizado por'], $h) . '</section>');
+}
+
+function registro(): void
+{
+    exigir_rol('organizador', 'ver_registro');
+    $r = filas('SELECT r.fecha, u.usuario, r.accion, r.detalle, r.resultado, r.ip FROM registro_cambios r
+                LEFT JOIN usuarios u ON u.id = r.usuario_id ORDER BY r.id DESC LIMIT 100');
+    $f = array_map(fn($x) => [e($x['fecha']), e($x['usuario'] ?? '—'), e($x['accion']), e($x['detalle']),
+        '<span class="chip ' . ($x['resultado'] === 'permitido' ? 'ok' : 'mal') . '">' . e($x['resultado']) . '</span>', e($x['ip'])], $r);
+    pagina('Registro', '<section class="tarjeta"><h2>Registro de cambios</h2><p class="sub">Últimas 100 acciones. La app solo puede agregar filas: no puede modificarlas ni borrarlas.</p>'
+        . tabla_html(['Fecha', 'Usuario', 'Acción', 'Detalle', 'Resultado', 'IP'], $f) . '</section>');
+}
+
+// ---------- acciones ----------
+function programar(): void
+{
+    $u = exigir_rol('organizador', 'programar_partida');   // un manager recibe 403 (P9)
+    exigir_post();
+    $t = temporada_activa();
+    $azul = entero($_POST['azul'] ?? 0);
+    $rojo = entero($_POST['rojo'] ?? 0);
+    $fecha = DateTime::createFromFormat('Y-m-d\TH:i', (string)($_POST['fecha'] ?? ''));
+    $validos = array_column(filas('SELECT id FROM equipos WHERE temporada_id = ?', [$t['id']]), 'id');
+    if (!$fecha || $azul === $rojo || !in_array($azul, $validos, true) || !in_array($rojo, $validos, true)) {
+        aviso('Datos inválidos: elige dos equipos distintos y una fecha.', 'error');
+        ir('partidas');
+    }
+    ejecutar('INSERT INTO partidas (temporada_id, equipo_azul_id, equipo_rojo_id, programada, semilla, creada_por) VALUES (?, ?, ?, ?, ?, ?)',
+        [$t['id'], $azul, $rojo, $fecha->format('Y-m-d H:i:00'), random_int(1, 2 ** 52), $u['id']]);
+    $id = (int)bd()->lastInsertId();
+    registrar('programar_partida', "Partida #$id: equipo $azul vs equipo $rojo", true);
+    aviso("Partida #$id programada.");
+    ir('partidas');
+}
+
+function jugar(): void
+{
+    exigir_rol('organizador', 'jugar_partida');
+    exigir_post();
+    $id = entero($_POST['id'] ?? 0);
+    try {
+        $r = jugar_partida($id);
+        registrar('jugar_partida', "Partida #$id calculada en el servidor; ganó el lado {$r['ganador']}", true);
+        aviso("Partida #$id jugada.");
+        header('Location: ?p=partida&id=' . $id);
+        exit;
+    } catch (RuntimeException $x) {
+        registrar('jugar_partida', "Partida #$id: " . $x->getMessage(), false);
+        aviso($x->getMessage(), 'error');
+        ir('partidas');
+    }
+}
+
+function fichar(): void
+{
+    $u = exigir_rol('manager', 'fichar');
+    exigir_post();
+    $t = temporada_activa();
+    $mio = fila('SELECT * FROM equipos WHERE manager_id = ? AND temporada_id = ?', [$u['id'], $t['id']]);
+    $jid = entero($_POST['jugador'] ?? 0);
+    $j = fila('SELECT * FROM jugadores WHERE id = ? AND equipo_id IS NULL', [$jid]);
+    if (!$mio || !$j) {
+        registrar('fichar', "Fichaje inválido del jugador $jid", false);
+        aviso('Ese jugador no está disponible.', 'error');
+        ir('fichajes');
+    }
+    $pdo = bd();
+    $pdo->beginTransaction();
+    try {
+        // Actualizaciones condicionadas: si otro manager lo fichó antes o no alcanza el presupuesto, no se hace nada
+        $a = ejecutar('UPDATE jugadores SET equipo_id = ? WHERE id = ? AND equipo_id IS NULL', [$mio['id'], $jid]);
+        $b = ejecutar('UPDATE equipos SET presupuesto = presupuesto - ? WHERE id = ? AND presupuesto >= ?', [$j['valor'], $mio['id'], $j['valor']]);
+        if ($a !== 1 || $b !== 1) throw new RuntimeException('Sin presupuesto o jugador no disponible');
+        ejecutar('INSERT INTO fichajes (temporada_id, jugador_id, equipo_origen_id, equipo_destino_id, monto, usuario_id) VALUES (?, ?, NULL, ?, ?, ?)',
+            [$t['id'], $jid, $mio['id'], $j['valor'], $u['id']]);
+        $pdo->commit();
+    } catch (RuntimeException $x) {
+        $pdo->rollBack();
+        registrar('fichar', "{$j['alias']}: " . $x->getMessage(), false);
+        aviso($x->getMessage(), 'error');
+        ir('fichajes');
+    }
+    registrar('fichar', "{$j['alias']} a {$mio['nombre']} por {$j['valor']}", true);
+    aviso("{$j['alias']} se unió a {$mio['nombre']}.");
+    ir('fichajes');
+}
