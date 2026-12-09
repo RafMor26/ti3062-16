@@ -206,3 +206,10 @@ canvas#mapa { width: 100%; max-width: 560px; display: block; margin: 12px 0 14px
 .arena-cartel .azul { color: #1b45b5; } .arena-cartel .rojo { color: #b51b1b; }
 .arena-cargando { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: #cfe; font: 13px Tahoma, sans-serif; }
 #arena3d:has(.arena-cargando) { min-height: 320px; }
+.arena-nombre { display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
+.arena-nombre b { font-weight: bold; }
+.arena-nombre > i { display: block; height: 4px; background: #300; border: 1px solid #000; }
+.arena-nombre > i > i { display: block; height: 100%; width: 100%; background: #4cd964; transition: width .15s linear; }
+.arena-nombre.rojo > i > i { background: #ff5f57; }
+.arena-mini { position: absolute; right: 8px; bottom: 8px; width: 150px; height: 150px; border: 2px solid; border-color: var(--bajo); image-rendering: pixelated; }
+@media (max-width: 700px) { .arena-mini { width: 96px; height: 96px; } }
