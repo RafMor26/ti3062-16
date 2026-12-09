@@ -1007,7 +1007,7 @@
       "codigo": "AC-6",
       "nombre": "Mínimo privilegio",
       "riesgo": "Abuso de privilegios por una cuenta comprometida.",
-      "punto": "Reglas de /etc/sudoers.d con comandos exactos por grupo; app_16 con privilegios por tabla sin UPDATE ni DELETE en partidas.",
+      "punto": "Reglas de /etc/sudoers.d con comandos exactos por grupo; app_16 con privilegios por tabla y por columna: sin UPDATE ni DELETE en partidas, e INSERT en usuarios sin la columna rol (solo puede crear managers).",
       "capa": "Identidad",
       "requerimiento": "RNF-02, RNF-04",
       "estado": "Verificado"
@@ -1903,6 +1903,16 @@
       "tarea": "T45",
       "control": "CP-9, CP-10",
       "evidencia": "E60"
+    },
+    {
+      "fecha": "2026-12-09",
+      "configuracion": "Ampliación de la app para RF-06, RF-09 y RF-10: panel Admin del organizador (temporadas, cuentas de manager, agentes libres y campeones) y MVP de cada partida. Nuevos permisos de app_16 por columna: INSERT en usuarios sin la columna rol (por defecto 'manager'), UPDATE solo de temporadas.activa y equipos.manager_id; sigue sin ALL, DELETE ni UPDATE en partidas.",
+      "responsable": "Desarrollo",
+      "comando": "sudo mariadb < app/sql/03-administracion.sql (en bd-16); despliegue de la app en web-16 con app/deploy/instalar.sh",
+      "justificacion": "Completar los requerimientos funcionales del organizador manteniendo el mínimo privilegio: aunque la app fuera comprometida, no puede crear cuentas de organizador ni modificar o borrar resultados.",
+      "tarea": "T40",
+      "control": "AC-6, AC-3, AU-12",
+      "evidencia": ""
     }
   ],
   "pruebas": [
