@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "marca": "2026-12-09T01:10:00.000Z",
+  "marca": "2026-12-09T02:10:00.000Z",
   "proyecto": {
     "nn": "16",
     "estudiante": "Rafael Morales",
@@ -660,10 +660,10 @@
       "nombre": "Base ti3062_16 con las 10 tablas relacionadas",
       "rol": "Desarrollo",
       "responsable": "Rafael Morales (dev_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T29",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T39",
@@ -671,10 +671,10 @@
       "nombre": "Usuario app_16 con privilegios por tabla (sin ALL ni '%')",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T38",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T40",
@@ -682,10 +682,10 @@
       "nombre": "App web: cuentas, formularios y vistas de la liga",
       "rol": "Desarrollo",
       "responsable": "Rafael Morales (dev_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T39",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T41",
@@ -693,10 +693,10 @@
       "nombre": "Credenciales fuera del código y HTTPS (443)",
       "rol": "Desarrollo",
       "responsable": "Rafael Morales (dev_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T40",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T42",
@@ -704,10 +704,10 @@
       "nombre": "Respaldo diario con cron en /respaldos",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T38",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T43",
@@ -715,10 +715,10 @@
       "nombre": "Restauración del respaldo probada",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T42",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T44",
@@ -1417,18 +1417,78 @@
       "tarea": "T37",
       "control": "SC-7, CM-7",
       "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "MariaDB escucha solo en la IP privada de bd-16; base ti3062_16 con las 10 tablas relacionadas por llaves foráneas y datos iniciales inventados (temporada, 8 equipos, 20 campeones, 45 jugadores).",
+      "responsable": "Administración",
+      "comando": "bind-address = 10.16.2.10 en 50-server.cnf; sudo mariadb < app/sql/01-esquema.sql (copiado con scp por el salto de web-16).",
+      "justificacion": "El motor no acepta conexiones fuera de la red privada; el esquema impone integridad referencial.",
+      "tarea": "T38",
+      "control": "SC-7, CM-6",
+      "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "Usuario app_16@'10.16.1.10' con privilegios por tabla y columna: SELECT en catálogos, SELECT+INSERT en el historial, UPDATE solo en equipos.presupuesto, equipos.puntos y jugadores.equipo_id; sin ALL, DELETE ni host %.",
+      "responsable": "Administración",
+      "comando": "app/sql/02-usuario-app.sql con clave aleatoria de 24 caracteres (openssl rand); evidencia desde information_schema para no mostrar el hash.",
+      "justificacion": "Mínimo privilegio: aunque la app fuera comprometida, no puede borrar ni alterar resultados.",
+      "tarea": "T39",
+      "control": "AC-6",
+      "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "Apache + PHP en web-16 con la app Arcana Manager en /var/www/arcana (solo public es visible; código de solo lectura para www-data). Cuentas organizador y manager (lobos) con claves bcrypt creadas por el administrador.",
+      "responsable": "Desarrollo",
+      "comando": "git clone del repositorio en /opt/ti3062-16; sudo bash app/deploy/instalar.sh; php app/deploy/cuenta.php → SQL ejecutado en bd-16.",
+      "justificacion": "Consultas preparadas, sesiones HttpOnly/Secure/SameSite, CSRF, control de acceso por rol en el servidor y simulación de partidas con semilla en el servidor.",
+      "tarea": "T40",
+      "control": "AC-3, IA-5, SI-10",
+      "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "Credenciales de la BD fuera del código en /etc/ti3062/db.ini (root:www-data, 640); HTTPS con certificado autofirmado RSA 3072 (TLS 1.2/1.3) y redirección permanente de 80 a 443; cabeceras de seguridad (CSP, nosniff, X-Frame-Options).",
+      "responsable": "Administración",
+      "comando": "read -rs + printf | tee /etc/ti3062/db.ini; openssl req -x509 … subjectAltName=IP:54.83.128.99; app/deploy/arcana.conf.",
+      "justificacion": "La clave no queda en el repositorio ni en la carpeta web; el tráfico de la app viaja cifrado.",
+      "tarea": "T41",
+      "control": "SC-8, SC-13, IA-5",
+      "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "Respaldo diario a las 02:00 con /usr/local/sbin/respaldo_bd.sh: mariadb-dump comprimido en /respaldos (volumen LUKS), permisos 600, retención de 30 días y registro en el journal; no respalda si el volumen está cerrado.",
+      "responsable": "Administración",
+      "comando": "/etc/cron.d/respaldo-bd: 0 2 * * * root /usr/local/sbin/respaldo_bd.sh; prueba con una entrada temporal a +3 minutos.",
+      "justificacion": "Copia automática y cifrada de los datos del caso.",
+      "tarea": "T42",
+      "control": "CP-9, SC-28",
+      "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "Restauración probada en la base restauracion_16: las 10 tablas tienen el mismo número de filas que la original.",
+      "responsable": "Administración",
+      "comando": "gunzip -c <último respaldo> | mariadb restauracion_16; comparación de COUNT(*) por tabla.",
+      "justificacion": "Un respaldo solo cuenta si se puede restaurar.",
+      "tarea": "T43",
+      "control": "CP-9, CP-10",
+      "evidencia": ""
     }
   ],
   "pruebas": [
     {
       "id": "P1",
       "objetivo": "Acceso a la aplicación desde Internet (80/443)",
-      "comando": "",
+      "comando": "Navegador a http://54.83.128.99: redirige a https://; organizador programa y juega una partida; manager ficha un agente libre",
       "esperado": "Aplicación operativa, inserta y lista datos",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "La app redirige a HTTPS, inserta y lista partidas, draft y estadísticas; la tabla de la liga se actualiza.",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "SC-7, SC-8"
     },
     {
       "id": "P2",
@@ -1443,12 +1503,12 @@
     {
       "id": "P3",
       "objetivo": "Conexión web → base de datos con el usuario de aplicación",
-      "comando": "",
+      "comando": "En web-16: mariadb -h 10.16.2.10 -u app_16 -p ti3062_16 -e \"SELECT nombre, presupuesto FROM equipos LIMIT 3;\"",
       "esperado": "Conexión exitosa solo desde web-16",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "Desde web-16 la conexión funciona y lista 3 equipos; app_16 solo existe para el host 10.16.1.10 y no hay usuarios con host %.",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "AC-3, AC-6"
     },
     {
       "id": "P4",
@@ -1503,20 +1563,20 @@
     {
       "id": "P9",
       "objetivo": "Control de acceso por roles en la app: la cuenta de manager intenta usar una función de organizador (programar una partida)",
-      "comando": "",
+      "comando": "Sesión de manager (lobos): abrir https://54.83.128.99/?p=registro y enviar el formulario de programar partida",
       "esperado": "Acceso denegado (HTTP 403) y registro en registro_cambios; con la cuenta de organizador la misma acción funciona",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "HTTP 403 \"Acceso denegado\"; el intento queda en registro_cambios como denegado. Con la cuenta organizador la misma acción funciona.",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": "AC-3, AC-6"
+      "control": "AC-3, AC-6, AU-12"
     },
     {
       "id": "P10",
       "objetivo": "Integridad de resultados: el usuario de base de datos de la app intenta modificar o borrar una partida ya jugada",
-      "comando": "",
+      "comando": "En web-16: mariadb -h 10.16.2.10 -u app_16 -p ti3062_16 -e \"UPDATE partidas SET programada = NOW() WHERE id = 1; DELETE FROM estadisticas WHERE partida_id = 1;\"",
       "esperado": "MariaDB rechaza UPDATE y DELETE sobre partidas (sin privilegio)",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "MariaDB responde \"UPDATE command denied to user app_16\"; además la página de cada partida recalcula el resultado con la semilla y marca cualquier alteración.",
+      "resultado": "Aprobada",
       "evidencia": "",
       "control": "AC-6, SI-7"
     },
@@ -1549,6 +1609,26 @@
       "resultado": "Aprobada",
       "evidencia": "",
       "control": "AU-2, AU-3, AU-12"
+    },
+    {
+      "id": "P14",
+      "objetivo": "Restauración del respaldo cifrado en una base aparte",
+      "comando": "gunzip -c /respaldos/ti3062_16_<fecha>.sql.gz | mariadb restauracion_16; comparar COUNT(*) de las 10 tablas",
+      "esperado": "Mismo número de filas en las 10 tablas",
+      "obtenido": "Las 10 tablas coinciden entre ti3062_16 y restauracion_16.",
+      "resultado": "Aprobada",
+      "evidencia": "",
+      "control": "CP-9, CP-10"
+    },
+    {
+      "id": "P15",
+      "objetivo": "Ejecución automática del respaldo con cron",
+      "comando": "Entrada temporal en /etc/cron.d y journalctl -t respaldo_bd",
+      "esperado": "Respaldo creado por cron y registrado",
+      "obtenido": "Respaldos de 01:53 y 02:00 (UTC) creados por cron en /respaldos con permisos 600 y línea OK en el registro del sistema.",
+      "resultado": "Aprobada",
+      "evidencia": "",
+      "control": "CP-9, AU-12"
     }
   ],
   "hallazgos": [
@@ -1607,6 +1687,46 @@
       "requerimiento": "RNF-08",
       "control": "SC-28",
       "correccion": "Es intencional para no guardar la clave en el servidor; el script de respaldo verifica que /respaldos esté montado antes de escribir."
+    },
+    {
+      "id": "HZ-08",
+      "descripcion": "En web-16 faltaba la extensión php-mbstring: la app fallaba al escribir en registro_cambios y mostraba \"Algo salió mal\" (la acción principal sí se guardaba).",
+      "tipo": "Falla",
+      "requerimiento": "RNF-03",
+      "control": "SI-11",
+      "correccion": "Corregido: se instaló php-mbstring y el script de instalación ahora verifica las extensiones necesarias antes de instalar."
+    },
+    {
+      "id": "HZ-09",
+      "descripcion": "En AWS Academy las instancias se apagan al terminar la sesión del laboratorio, por lo que el respaldo de las 02:00 solo corre si el laboratorio está encendido.",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-08",
+      "control": "CP-9",
+      "correccion": "En producción la instancia estaría siempre encendida; alternativa: ejecutar el respaldo al iniciar (anacron) o copiarlo fuera de la instancia."
+    },
+    {
+      "id": "HZ-10",
+      "descripcion": "El respaldo queda en la misma instancia que la base de datos (volumen adjunto a bd-16).",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-08",
+      "control": "CP-9",
+      "correccion": "Copiar los respaldos cifrados a otro destino (snapshot del volumen o almacenamiento externo) para sobrevivir a la pérdida de la instancia."
+    },
+    {
+      "id": "HZ-11",
+      "descripcion": "El certificado HTTPS es autofirmado: el navegador muestra una advertencia y el usuario debe aceptarla manualmente.",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-06",
+      "control": "SC-8",
+      "correccion": "Usar un dominio propio con un certificado de una autoridad reconocida (por ejemplo Let's Encrypt)."
+    },
+    {
+      "id": "HZ-12",
+      "descripcion": "La conexión entre web-16 y bd-16 (puerto 3306) no está cifrada; viaja por la red privada de la VPC.",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-01",
+      "control": "SC-8",
+      "correccion": "Habilitar TLS en MariaDB y exigir REQUIRE SSL al usuario app_16."
     }
   ],
   "cia": [
