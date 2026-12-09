@@ -1913,6 +1913,16 @@
       "tarea": "T40",
       "control": "AC-6, AC-3, AU-12",
       "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-09",
+      "configuracion": "Pruebas de seguridad automatizadas de la app (93 casos) y correcciones: tiempo de respuesta igual en el inicio de sesión, bloqueo por cuenta, política de claves, cierre condicionado de temporada, duración máxima de sesión, cabeceras HSTS/Permissions-Policy/COOP/CORP y módulos status y autoindex desactivados.",
+      "responsable": "Desarrollo",
+      "comando": "python3 app/pruebas/seguridad.py; despliegue con app/deploy/instalar.sh",
+      "justificacion": "Verificar la app como lo haría un atacante antes de la defensa y cerrar lo encontrado (HZ-13 a HZ-18).",
+      "tarea": "T40",
+      "control": "SA-11, CA-8, AC-7, IA-5, AC-12",
+      "evidencia": ""
     }
   ],
   "pruebas": [
@@ -2065,6 +2075,16 @@
       "resultado": "Aprobada",
       "evidencia": "E55",
       "control": "CP-9, AU-12"
+    },
+    {
+      "id": "P16",
+      "objetivo": "Pruebas automáticas de seguridad de la app: cabeceras y TLS, archivos expuestos, sesión, roles, CSRF, inyección SQL, XSS, lógica de negocio, concurrencia, claves y fuerza bruta",
+      "comando": "bash app/pruebas/reiniciar_bd.sh && python3 app/pruebas/seguridad.py (contra una copia local con Apache y la misma configuración de web-16)",
+      "esperado": "Todos los casos aprobados",
+      "obtenido": "93 de 93 casos aprobados después de corregir HZ-13 a HZ-18 (antes: 79 de 83; fallaban HSTS, Permissions-Policy, /server-status y el tiempo de respuesta del inicio de sesión, y la carrera de HZ-15 dejaba la temporada sin jugadores).",
+      "resultado": "Aprobada",
+      "evidencia": "",
+      "control": "SA-11, CA-8"
     }
   ],
   "hallazgos": [
@@ -2163,6 +2183,54 @@
       "requerimiento": "RNF-01",
       "control": "SC-8",
       "correccion": "Habilitar TLS en MariaDB y exigir REQUIRE SSL al usuario app_16."
+    },
+    {
+      "id": "HZ-13",
+      "descripcion": "El inicio de sesión respondía en ~65 ms si el usuario existía y en ~4 ms si no existía: por el tiempo de respuesta se podían descubrir nombres de usuario válidos.",
+      "tipo": "Falla",
+      "requerimiento": "RNF-03",
+      "control": "IA-6, AC-7",
+      "correccion": "Corregido: si el usuario no existe se calcula igual un hash con el mismo costo; ahora ambos casos tardan lo mismo (~67 ms)."
+    },
+    {
+      "id": "HZ-14",
+      "descripcion": "El bloqueo por intentos fallidos era solo por IP (5 en 10 minutos): un ataque repartido desde muchas IPs podía probar claves sin límite contra una misma cuenta.",
+      "tipo": "Desviación",
+      "requerimiento": "RNF-03",
+      "control": "AC-7",
+      "correccion": "Corregido: además del límite por IP, 10 fallos contra una cuenta en 15 minutos la bloquean temporalmente aunque vengan de IPs distintas. Contrapartida aceptada: un atacante podría bloquear temporalmente una cuenta (las demás siguen funcionando)."
+    },
+    {
+      "id": "HZ-15",
+      "descripcion": "Condición de carrera: si dos organizadores creaban una temporada al mismo tiempo, quedaba activa una temporada con equipos sin jugadores (0 de 41) y la liga no se podía jugar.",
+      "tipo": "Falla",
+      "requerimiento": "RF-06",
+      "control": "SI-10",
+      "correccion": "Corregido: la temporada actual se cierra primero con una actualización condicionada dentro de la transacción; solo una creación gana y las demás se cancelan con aviso. Probado con 4 solicitudes simultáneas."
+    },
+    {
+      "id": "HZ-16",
+      "descripcion": "Las cuentas de manager aceptaban claves triviales de 10 caracteres como 1111111111 o 1234567890.",
+      "tipo": "Falla",
+      "requerimiento": "RNF-03",
+      "control": "IA-5",
+      "correccion": "Corregido: política según NIST SP 800-63B: mínimo 10 caracteres y máximo 72 (límite de bcrypt), sin secuencias de teclado ni caracteres repetidos, sin contener el usuario o el nombre y fuera de una lista de claves comunes."
+    },
+    {
+      "id": "HZ-17",
+      "descripcion": "Faltaban las cabeceras Strict-Transport-Security y Permissions-Policy, y la página /server-status de Apache (versión, tráfico, clientes) quedaba visible para los usuarios locales de web-16.",
+      "tipo": "Desviación",
+      "requerimiento": "RNF-06",
+      "control": "SC-8, CM-7",
+      "correccion": "Corregido: se agregaron HSTS, Permissions-Policy, Cross-Origin-Opener-Policy y Cross-Origin-Resource-Policy, y el instalador desactiva los módulos status y autoindex."
+    },
+    {
+      "id": "HZ-18",
+      "descripcion": "La sesión solo vencía por inactividad (30 minutos): una sesión usada sin pausa no expiraba nunca.",
+      "tipo": "Desviación",
+      "requerimiento": "RNF-03",
+      "control": "AC-12",
+      "correccion": "Corregido: además de los 30 minutos de inactividad, la sesión dura como máximo 8 horas."
     }
   ],
   "cia": [
