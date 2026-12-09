@@ -2151,9 +2151,26 @@
       el('div', { class: 'tabla' }, el('table', {},
         el('thead', {}, el('tr', {}, el('th', {}, 'N°'), el('th', {}, 'Sección'), el('th', {}, 'Contenido registrado'))),
         el('tbody', {}, filas.map(f => el('tr', {}, f.map(x => el('td', {}, x))))))),
-      el('p', { class: 'ayuda', style: 'margin-top:14px' }, 'El generador de PDF se agrega en una próxima versión.'),
-      el('button', { type: 'button', class: 'boton', disabled: '' }, 'Generar PDF')
+      el('p', { class: 'ayuda', style: 'margin-top:14px' }, 'El PDF se arma en tu navegador con los datos actuales (incluidas las capturas de evidencia) y se descarga como informe-ti3062-16.pdf.'),
+      el('button', { type: 'button', class: 'boton', onclick: e => generarPDF(e.currentTarget) }, 'Generar PDF')
     ];
+  }
+
+  // Genera el informe (secciones 0 a 7) con informe.js; jsPDF se carga recién al usarlo.
+  async function generarPDF(boton) {
+    if (BLOQUEADO) return mostrarBloqueo('Informe PDF');
+    const texto = boton?.textContent;
+    if (boton) { boton.disabled = true; boton.textContent = 'Generando…'; }
+    try {
+      const { generarInforme } = await import('./informe.js');
+      const r = await generarInforme(S);
+      estado('PDF generado: ' + r.paginas + ' páginas');
+    } catch (e) {
+      console.error(e);
+      estado('No se pudo generar el PDF');
+    } finally {
+      if (boton) { boton.disabled = false; boton.textContent = texto; }
+    }
   }
 
   const MODULOS = [
@@ -2744,7 +2761,7 @@
       el('div', { 'aria-hidden': 'true', style: 'font-size:36px;text-align:center' }, '🖨'),
       el('div', {}, 'El informe está listo para imprimir. ¿Quieres generar el PDF con los datos actuales?'),
       el('div', { class: 's-botones' },
-        el('button', { type: 'button', class: 's-boton98', onclick: () => { cerrarCapa('sImpresora'); sala.motor?.reiniciarHoja(); abrir('documento'); } }, 'Imprimir PDF'),
+        el('button', { type: 'button', class: 's-boton98', onclick: () => { cerrarCapa('sImpresora'); sala.motor?.reiniciarHoja(); generarPDF(); } }, 'Imprimir PDF'),
         el('button', { type: 'button', class: 's-boton98', onclick: () => { cerrarCapa('sImpresora'); sala.motor?.reiniciarHoja(); } }, 'Cancelar')))));
     capa.hidden = false; capa.querySelector('.s-boton98').focus();
   }
