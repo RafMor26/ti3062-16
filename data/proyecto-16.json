@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "marca": "2026-12-09T01:05:00.000Z",
+  "marca": "2026-12-09T01:10:00.000Z",
   "proyecto": {
     "nn": "16",
     "estudiante": "Rafael Morales",
@@ -1453,42 +1453,42 @@
     {
       "id": "P4",
       "objetivo": "Salida a Internet desde bd-16 (ping/curl)",
-      "comando": "",
+      "comando": "En bd-16: curl -m 5 -sI https://aws.amazon.com || echo \"SIN SALIDA A INTERNET\"",
       "esperado": "Falla",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "La conexión no sale: \"SIN SALIDA A INTERNET\". La subred privada solo tiene la ruta local.",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "SC-7"
     },
     {
       "id": "P5",
       "objetivo": "SSH con contraseña o como root",
-      "comando": "",
+      "comando": "ssh -i llave-16.pem ubuntu@IP · ssh -o PubkeyAuthentication=no adm_16@IP · ssh -i adm_16 root@IP (en web-16 y en bd-16 con -J web-16)",
       "esperado": "Rechazado",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "Los tres intentos responden \"Permission denied (publickey)\" en ambas instancias; adm_16 con su llave sí entra.",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "IA-2, AC-6, AC-17"
     },
     {
       "id": "P6",
       "objetivo": "SSH administrativo sin código TOTP",
-      "comando": "",
+      "comando": "ssh web-16 e ingresar 000000 como código TOTP",
       "esperado": "Rechazado",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "Tras 3 códigos inválidos: \"Too many authentication failures\" y desconexión; luego fail2ban bloqueó la IP (Total banned: 1).",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "IA-2(1), AC-7"
     },
     {
       "id": "P7",
       "objetivo": "Comando no autorizado en sudoers",
-      "comando": "",
+      "comando": "Como aud_16: sudo cat /etc/shadow · como adm_16: sudo ausearch -k uso_sudo -ua aud_16 -i",
       "esperado": "Denegado y registrado en auditd",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "sudo-rs responde \"I'm sorry aud_16. I'm afraid I can't do that\"; auditd registra proctitle=sudo cat /etc/shadow con auid=aud_16.",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "AC-6, AU-12"
     },
     {
       "id": "P8",
@@ -1519,9 +1519,96 @@
       "resultado": "Pendiente",
       "evidencia": "",
       "control": "AC-6, SI-7"
+    },
+    {
+      "id": "P11",
+      "objetivo": "Bloqueo por intentos fallidos de SSH (fail2ban)",
+      "comando": "sudo fail2ban-client status sshd en web-16 después de la P6",
+      "esperado": "La IP de origen queda bloqueada temporalmente",
+      "obtenido": "Total failed: 8, Total banned: 1; el SSH respondió \"Connection timed out\" durante 10 minutos.",
+      "resultado": "Aprobada",
+      "evidencia": "",
+      "control": "AC-7"
+    },
+    {
+      "id": "P12",
+      "objetivo": "Firewall de host: bd-16 no puede abrir SSH hacia web-16",
+      "comando": "En bd-16: timeout 5 bash -c \"</dev/tcp/10.16.1.10/22\"",
+      "esperado": "Conexión bloqueada",
+      "obtenido": "\"BLOQUEADO\": UFW en web-16 solo acepta el puerto 22 desde la IP del administrador.",
+      "resultado": "Aprobada",
+      "evidencia": "",
+      "control": "SC-7, CM-7"
+    },
+    {
+      "id": "P13",
+      "objetivo": "auditd registra cambios en archivos de identidad",
+      "comando": "sudo touch /etc/passwd; sudo ausearch -k identidad -i",
+      "esperado": "Registro con el usuario que hizo el cambio",
+      "obtenido": "Evento con name=/etc/passwd, auid=adm_16 y key=identidad.",
+      "resultado": "Aprobada",
+      "evidencia": "",
+      "control": "AU-2, AU-3, AU-12"
     }
   ],
-  "hallazgos": [],
+  "hallazgos": [
+    {
+      "id": "HZ-01",
+      "descripcion": "En Ubuntu 26.04, sudo es sudo-rs: los comandos denegados no quedan en auth.log y la regla de auditd sobre /usr/bin/sudo no registraba nada porque es un enlace simbólico.",
+      "tipo": "Falla",
+      "requerimiento": "RNF-07",
+      "control": "AU-12",
+      "correccion": "Corregido: la regla vigila el binario real /usr/lib/cargo/bin/sudo y ahora registra los intentos denegados (P7)."
+    },
+    {
+      "id": "HZ-02",
+      "descripcion": "El usuario ubuntu de la imagen conserva sudo sin contraseña (/etc/sudoers.d/90-cloud-init-users).",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-05",
+      "control": "AC-6",
+      "correccion": "Mitigado: AllowGroups le impide entrar por SSH. Mejora: bloquear la cuenta o retirar esa regla una vez verificado el acceso de adm_16."
+    },
+    {
+      "id": "HZ-03",
+      "descripcion": "En bd-16 todas las conexiones SSH llegan desde 10.16.1.10 (salto por web-16), por lo que fail2ban puede bloquear al propio bastión ante intentos fallidos.",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-05",
+      "control": "AC-7",
+      "correccion": "Ajustar la jaula sshd de bd-16 (umbral y tiempo de bloqueo) o registrar el origen real del administrador en web-16."
+    },
+    {
+      "id": "HZ-04",
+      "descripcion": "AWS no permite nombres de Security Group que empiecen con \"sg-\", como indicaba la guía.",
+      "tipo": "Desviación",
+      "requerimiento": "RNF-01",
+      "control": "CM-6",
+      "correccion": "Se usaron gs-web-16 y gs-bd-16, con las mismas reglas."
+    },
+    {
+      "id": "HZ-05",
+      "descripcion": "bd-16 no puede instalar actualizaciones de seguridad porque no tiene salida a Internet (25 pendientes al crear la imagen).",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-01",
+      "control": "SI-2",
+      "correccion": "Ventana de mantenimiento controlada: nueva AMI actualizada o salida temporal que se retira al terminar."
+    },
+    {
+      "id": "HZ-06",
+      "descripcion": "Las llaves ED25519 de los usuarios no tienen frase de paso.",
+      "tipo": "Riesgo",
+      "requerimiento": "RNF-05",
+      "control": "IA-5",
+      "correccion": "Agregar frase de paso a las llaves y usar ssh-agent; el MFA del grupo administración reduce el impacto mientras tanto."
+    },
+    {
+      "id": "HZ-07",
+      "descripcion": "El volumen LUKS no se abre solo después de un reinicio: hay que ingresar la frase de paso y montarlo a mano.",
+      "tipo": "Comportamiento esperado",
+      "requerimiento": "RNF-08",
+      "control": "SC-28",
+      "correccion": "Es intencional para no guardar la clave en el servidor; el script de respaldo verifica que /respaldos esté montado antes de escribir."
+    }
+  ],
   "cia": [
     {
       "dimension": "Confidencialidad",
