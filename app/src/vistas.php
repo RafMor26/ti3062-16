@@ -15,7 +15,7 @@ function pagina(string $titulo, string $contenido, array $opc = []): void
     $nav = '';
     if ($u) {
         $enlaces = ['inicio' => 'Liga', 'equipos' => 'Equipos', 'partidas' => 'Partidas', 'fichajes' => 'Fichajes'];
-        if ($u['rol'] === 'organizador') $enlaces['registro'] = 'Registro';
+        if ($u['rol'] === 'organizador') $enlaces += ['admin' => 'Admin', 'registro' => 'Registro'];
         $actual = $_GET['p'] ?? 'inicio';
         if ($actual === 'partida') $actual = 'partidas';
         foreach ($enlaces as $k => $v) {
