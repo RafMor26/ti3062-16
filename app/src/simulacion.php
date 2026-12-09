@@ -33,8 +33,10 @@ function simular(array $partida, ?array $quintetos = null): array
     $lados = ['azul' => (int)$partida['equipo_azul_id'], 'rojo' => (int)$partida['equipo_rojo_id']];
     $quintetos ??= ['azul' => quinteto($lados['azul']), 'rojo' => quinteto($lados['rojo'])];
 
-    // Draft alternado azul / rojo sobre un orden de campeones barajado con la semilla
-    $campeones = filas('SELECT id, nombre, clase, elemento FROM campeones ORDER BY id');
+    // Draft alternado azul / rojo sobre un orden de campeones barajado con la semilla.
+    // Solo entran los campeones que existían al programar la partida (RF-10): agregar campeones después
+    // no cambia el resultado de partidas antiguas ni su verificación (estricto: un campeón del mismo segundo no entra).
+    $campeones = filas('SELECT id, nombre, clase, elemento FROM campeones WHERE creado < ? ORDER BY id', [$partida['creada']]);
     for ($i = count($campeones) - 1; $i > 0; $i--) {
         $k = mt_rand(0, $i);
         [$campeones[$i], $campeones[$k]] = [$campeones[$k], $campeones[$i]];
@@ -141,4 +143,26 @@ function verificar_partida(array $p): bool
     usort($calc, fn($a, $b) => $a[0] <=> $b[0]);
     $guard = array_map(fn($s) => array_map('intval', array_values($s)), $guardadas);
     return $calc === $guard;
+}
+
+/**
+ * MVP de la partida (RF-09): del equipo ganador, el mejor KDA = (asesinatos + asistencias) / máx(1, muertes);
+ * en empate, más oro. Se calcula desde las estadísticas guardadas, así que nadie lo elige a mano.
+ */
+function mvp(array $stats): ?array
+{
+    $mejor = null;
+    foreach ($stats as $s) {
+        if (!(int)$s['gano']) continue;
+        $s['kda'] = ((int)$s['asesinatos'] + (int)$s['asistencias']) / max(1, (int)$s['muertes']);
+        if (!$mejor || $s['kda'] > $mejor['kda'] || ($s['kda'] == $mejor['kda'] && (int)$s['oro'] > (int)$mejor['oro'])) $mejor = $s;
+    }
+    return $mejor;
+}
+
+function mvp_partida(int $partidaId): ?array
+{
+    return mvp(filas('SELECT s.asesinatos, s.muertes, s.asistencias, s.oro, s.gano, j.alias, c.nombre AS campeon
+                      FROM estadisticas s JOIN jugadores j ON j.id = s.jugador_id JOIN campeones c ON c.id = s.campeon_id
+                      WHERE s.partida_id = ?', [$partidaId]));
 }
