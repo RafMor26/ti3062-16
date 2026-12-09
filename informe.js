@@ -201,7 +201,15 @@ export async function generarInforme(S) {
   const sel = S.seleccion || {};
   subtitulo('Selección: ' + (sel.proveedor || ''));
   parrafo(sel.justificacion);
-  if (sel.requerimientos) { subtitulo('Requerimientos que cubre'); vinetas(sel.requerimientos); }
+  if (lista(sel.requerimientos).length) {
+    // Los requerimientos se guardan como códigos: en el informe se muestran con su tipo y descripción
+    subtitulo('Requerimientos que cubre');
+    const porId = Object.fromEntries((S.requerimientos || []).map(r => [String(r.id).trim(), r]));
+    tabla(['ID', 'Tipo', 'Requerimiento'], lista(sel.requerimientos).map(id => {
+      const r = porId[String(id).trim()] || {};
+      return [id, r.tipo || '', r.descripcion || ''];
+    }), [18, 26, null]);
+  }
 
   // ---------- 4. Controles ----------
   titulo(4, 'Controles NIST SP 800-53');
