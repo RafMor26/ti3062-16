@@ -106,22 +106,25 @@ export function crearSala(contenedor, api) {
     const c = texPantalla.ctx, w = 128, h = 84, d = api.datos();
     c.fillStyle = '#2bb5b2'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 4; i++) { c.fillStyle = '#e8f0f0'; c.fillRect(4, 5 + i * 12, 7, 6); c.fillStyle = '#145c5a'; c.fillRect(4, 12 + i * 12, 7, 1); }
-    c.fillStyle = '#c4c4c4'; c.fillRect(22, 10, 98, 62); c.fillStyle = '#0a2a8a'; c.fillRect(23, 11, 96, 7);
-    c.fillStyle = '#fff'; c.font = '6px monospace'; c.fillText('resumen.exe', 25, 17);
-    c.fillStyle = '#000'; c.fillRect(24, 20, 94, 50);
+    // ventana resumen.exe casi a pantalla completa, con letra más grande para leerla desde la silla
+    c.fillStyle = '#c4c4c4'; c.fillRect(15, 3, 111, 72); c.fillStyle = '#0a2a8a'; c.fillRect(16, 4, 109, 8);
+    c.fillStyle = '#fff'; c.font = '7px monospace'; c.fillText('resumen.exe', 18, 10.5);
+    c.fillStyle = '#e8f0f0'; c.fillRect(118, 5, 6, 6); c.fillStyle = '#000'; c.fillText('x', 119, 10);
+    c.fillStyle = '#000'; c.fillRect(17, 13, 107, 60);
+    c.font = 'bold 9px monospace';
     if (d.bloqueado) { // sistema bloqueado: la pantalla no muestra datos del proyecto
-      c.fillStyle = '#7dff8a'; c.fillText('> acceso', 27, 30); c.fillText('  restringido', 27, 39);
-      c.fillStyle = '#9fd8ff'; c.fillText('> esperando', 27, 52); c.fillText('  credencial_', 27, 60);
-      if (cursor) { c.fillStyle = '#7dff8a'; c.fillRect(27, 63, 4, 6); }
+      c.fillStyle = '#7dff8a'; c.fillText('> acceso', 20, 25); c.fillText('  restringido', 20, 35);
+      c.fillStyle = '#9fd8ff'; c.fillText('> esperando', 20, 50); c.fillText('  credencial_', 20, 60);
+      if (cursor) { c.fillStyle = '#7dff8a'; c.fillRect(20, 63, 5, 8); }
       c.fillStyle = '#c4c4c4'; c.fillRect(0, h - 7, w, 7); c.fillStyle = '#2a8a2a'; c.fillRect(1, h - 6, 14, 5);
       texPantalla.needsUpdate = true; return;
     }
-    c.fillStyle = '#7dff8a'; c.fillText('> avance ' + d.avance + '%', 27, 28);
-    c.fillStyle = '#123'; c.fillRect(27, 31, 86, 5); c.fillStyle = '#7dff8a'; c.fillRect(27, 31, Math.round(86 * d.avance / 100), 5);
-    c.fillStyle = '#9fd8ff'; c.fillText('tareas ' + d.hechas + '/' + d.tareas, 27, 44);
-    c.fillText('nist ' + d.controles + '/' + d.totalControles, 27, 52);
-    c.fillText('pruebas ' + d.pruebas + '/' + d.totalPruebas, 27, 60);
-    if (cursor) { c.fillStyle = '#7dff8a'; c.fillRect(27, 63, 4, 6); }
+    c.fillStyle = '#7dff8a'; c.fillText('> avance ' + d.avance + '%', 20, 24);
+    c.fillStyle = '#123'; c.fillRect(20, 27, 100, 7); c.fillStyle = '#7dff8a'; c.fillRect(20, 27, Math.round(100 * d.avance / 100), 7);
+    c.fillStyle = '#9fd8ff'; c.fillText('tareas  ' + d.hechas + '/' + d.tareas, 20, 45);
+    c.fillText('nist    ' + d.controles + '/' + d.totalControles, 20, 55);
+    c.fillText('pruebas ' + d.pruebas + '/' + d.totalPruebas, 20, 65);
+    if (cursor) { c.fillStyle = '#7dff8a'; c.fillRect(110, 58, 5, 8); }
     c.fillStyle = '#c4c4c4'; c.fillRect(0, h - 7, w, 7); c.fillStyle = '#2a8a2a'; c.fillRect(1, h - 6, 14, 5);
     texPantalla.needsUpdate = true;
   }
