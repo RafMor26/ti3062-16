@@ -1,0 +1,5 @@
+Tahoma (Wine) — tipografía libre compatible con Tahoma, usada por informe.js para el PDF con formato INACAP.
+
+Origen: proyecto Wine, archivos fonts/tahoma.sfd y fonts/tahomabd.sfd (https://gitlab.winehq.org/wine/wine),
+convertidos a TrueType con FontForge sin modificar los glifos. Basada en Bitstream Vera Sans.
+Licencia: GNU LGPL 2.1 o posterior (ver COPYING.LIB). No es la Tahoma de Microsoft, que no se puede redistribuir.
