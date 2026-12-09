@@ -55,13 +55,13 @@ function admin(): void
         ? '<form method="post" action="?p=cuenta" class="fila" autocomplete="off">' . campo_csrf()
           . '<label>Usuario <input name="usuario" required pattern="[a-z0-9_.\-]{3,40}" maxlength="40" title="3 a 40: minúsculas, números, punto, guion o guion bajo"></label>'
           . '<label>Nombre <input name="nombre" required minlength="3" maxlength="80"></label>'
-          . '<label>Clave inicial <input type="password" name="clave" required minlength="10" autocomplete="new-password"></label>'
+          . '<label>Clave inicial <input type="password" name="clave" required minlength="10" maxlength="72" autocomplete="new-password"></label>'
           . '<label>Equipo <select name="equipo" required>' . opciones(array_column($libres, 'id'), array_column($libres, 'nombre')) . '</select></label>'
           . '<button>Crear cuenta</button></form>'
         : '<p class="sub">Todos los equipos de la temporada ya tienen manager.</p>';
     $html .= '<section class="tarjeta"><h2>Cuentas de manager</h2>'
         . '<p class="sub">La app solo puede crear cuentas de <b>manager</b>: no tiene permiso sobre la columna del rol en la base de datos. '
-        . 'La clave se guarda cifrada (hash) y debe tener al menos 10 caracteres.</p>'
+        . 'La clave se guarda cifrada (hash): mínimo 10 caracteres, sin secuencias, sin el usuario o el nombre y fuera de la lista de claves comunes.</p>'
         . tabla_html(['Usuario', 'Nombre', 'Equipo'], $fc) . $formCuenta . '</section>';
 
     // --- Agentes libres
@@ -88,6 +88,27 @@ function admin(): void
         . tabla_html(['Campeón', 'Clase', 'Elemento'], $fcp) . '</section>';
 
     pagina('Administración', $html);
+}
+
+/**
+ * Política de claves (IA-5, siguiendo NIST SP 800-63B): largo mínimo y rechazo de claves obvias,
+ * sin exigir mezclas raras de símbolos. Devuelve el motivo del rechazo o '' si la clave sirve.
+ */
+function motivo_clave_debil(string $clave, string $usuario, string $nombre): string
+{
+    $c = mb_strtolower($clave);
+    if (mb_strlen($clave) < 10) return 'la clave debe tener al menos 10 caracteres';
+    if (strlen($clave) > 72) return 'la clave puede tener como máximo 72 caracteres';   // límite de bcrypt
+    if (count(array_unique(mb_str_split($c))) < 4) return 'la clave repite casi siempre los mismos caracteres';
+    if (str_contains('01234567890123456789', $c) || str_contains('abcdefghijklmnopqrstuvwxyz', $c) || str_contains('qwertyuiopasdfghjklzxcvbnm', $c)) {
+        return 'la clave es una secuencia de teclado';
+    }
+    foreach (array_filter([mb_strtolower($usuario), ...preg_split('/\s+/u', mb_strtolower($nombre))], fn($x) => mb_strlen($x) >= 4) as $parte) {
+        if (str_contains($c, $parte)) return 'la clave no puede contener el usuario ni el nombre';
+    }
+    $comunes = ['password', 'password1', 'contraseña', 'contrasena', 'iloveyou', 'qwerty123', '1q2w3e4r5t', 'arcana123', 'arcanamanager', 'liga12345', 'manager123', 'organizador', 'administrador'];
+    if (in_array($c, $comunes, true)) return 'la clave está en la lista de claves comunes';
+    return '';
 }
 
 /** Texto del formulario: recortado, con largo entre $min y $max; '' si no cumple. */
@@ -125,10 +146,14 @@ function crear_temporada(): void
     $pdo = bd();
     $pdo->beginTransaction();
     try {
-        ejecutar('INSERT INTO temporadas (nombre, inicio, termino, presupuesto_inicial, activa) VALUES (?, ?, ?, ?, 0)',
+        // Primero se cierra la temporada actual con una actualización condicionada: si dos pestañas crean
+        // temporadas al mismo tiempo, solo la primera la cierra y la otra se cancela (no quedan dos activas)
+        if (ejecutar('UPDATE temporadas SET activa = 0 WHERE id = ? AND activa = 1', [$t['id']]) !== 1) {
+            throw new RuntimeException('La temporada actual acaba de cambiar; recarga e intenta de nuevo');
+        }
+        ejecutar('INSERT INTO temporadas (nombre, inicio, termino, presupuesto_inicial, activa) VALUES (?, ?, ?, ?, 1)',
             [$nombre, $ini->format('Y-m-d'), $fin->format('Y-m-d'), $presupuesto]);
         $nueva = (int)$pdo->lastInsertId();
-        ejecutar('UPDATE temporadas SET activa = (id = ?) WHERE activa = 1 OR id = ?', [$nueva, $nueva]);
         foreach (filas('SELECT id, nombre, manager_id FROM equipos WHERE temporada_id = ? ORDER BY id', [$t['id']]) as $e) {
             ejecutar('INSERT INTO equipos (temporada_id, manager_id, nombre, presupuesto) VALUES (?, ?, ?, ?)',
                 [$nueva, $e['manager_id'], $e['nombre'], $presupuesto]);
@@ -137,7 +162,8 @@ function crear_temporada(): void
         $pdo->commit();
     } catch (Throwable $x) {
         $pdo->rollBack();
-        throw $x;
+        if ($x instanceof PDOException) throw $x;   // los errores de la base no se muestran al usuario
+        rechazar('crear_temporada', $x->getMessage());
     }
     registrar('crear_temporada', "Temporada #$nueva \"$nombre\" creada; se cerró \"{$t['nombre']}\"", true);
     aviso("Temporada \"$nombre\" creada y activa.");
@@ -204,9 +230,10 @@ function crear_cuenta(): void
     $nombre = texto('nombre', 3, 80);
     $clave = (string)($_POST['clave'] ?? '');
     $equipo = entero($_POST['equipo'] ?? 0);
-    if (!preg_match('/^[a-z0-9_.\-]{3,40}$/', $usuario) || $nombre === '' || strlen($clave) < 10 || strlen($clave) > 200) {
-        rechazar('crear_cuenta', 'Datos inválidos: usuario de 3 a 40 caracteres en minúsculas, nombre de 3 a 80 y clave de al menos 10.');
+    if (!preg_match('/^[a-z0-9_.\-]{3,40}$/', $usuario) || $nombre === '') {
+        rechazar('crear_cuenta', 'Datos inválidos: usuario de 3 a 40 caracteres en minúsculas y nombre de 3 a 80.');
     }
+    if (($motivo = motivo_clave_debil($clave, $usuario, $nombre)) !== '') rechazar('crear_cuenta', "Clave rechazada: $motivo.");
     if (fila('SELECT 1 AS x FROM usuarios WHERE usuario = ?', [$usuario])) rechazar('crear_cuenta', "El usuario $usuario ya existe.");
     $e = fila('SELECT id, nombre FROM equipos WHERE id = ? AND temporada_id = ? AND manager_id IS NULL', [$equipo, $t['id']]);
     if (!$e) rechazar('crear_cuenta', 'Ese equipo no existe o ya tiene manager.');
