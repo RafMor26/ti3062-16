@@ -46,6 +46,69 @@ async function iniciar(caja) {
     return h(i, j) * (1 - tx) * (1 - ty) + h(i + 1, j) * tx * (1 - ty) + h(i, j + 1) * (1 - tx) * ty + h(i + 1, j + 1) * tx * ty;
   };
   const suelo = (x3, z3) => Math.max(altura(x3, z3), -0.5);
+
+  // ---------------- caminos: rejilla de lo caminable (bajo 1 m y dentro de la muralla) y búsqueda A*
+  // Los acantilados de la jungla no se cruzan: los campeones siguen los senderos, las líneas y el río.
+  const CEL = (2 * LA) / (NA - 1);
+  const libre = new Uint8Array(NA * NA);
+  for (let j = 0; j < NA; j++) for (let i = 0; i < NA; i++) {
+    const x = -LA + i * CEL, y = -LA + j * CEL;
+    libre[j * NA + i] = ALT[j * NA + i] / 1000 - 3 < 1.0 && Math.max(Math.abs(x), Math.abs(y)) < 48.5 ? 1 : 0;
+  }
+  const caminable = new Uint8Array(libre);   // margen de una celda para el cuerpo
+  for (let j = 1; j < NA - 1; j++) for (let i = 1; i < NA - 1; i++) {
+    const k = j * NA + i;
+    if (libre[k] && (!libre[k - 1] || !libre[k + 1] || !libre[k - NA] || !libre[k + NA])) caminable[k] = 0;
+  }
+  const celdaDe = p => [Math.round((p.x + LA) / CEL), Math.round((-p.z + LA) / CEL)];
+  const puntoDe = (i, j) => new THREE.Vector3(-LA + i * CEL, 0, -(-LA + j * CEL));
+  const pisable = (i, j) => i >= 0 && j >= 0 && i < NA && j < NA && caminable[j * NA + i] === 1;
+  function cercana(i, j) {   // celda caminable más próxima (por si el destino cae en roca)
+    if (pisable(i, j)) return [i, j];
+    for (let r = 1; r < 14; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) === r && pisable(i + di, j + dj)) return [i + di, j + dj];
+    }
+    return [i, j];
+  }
+  function vista(a, b) {   // ¿hay camino recto entre a y b sin pisar roca?
+    const d = plano(a, b), n = Math.ceil(d / (CEL * 0.6));
+    for (let k = 1; k < n; k++) {
+      const f = k / n, [i, j] = celdaDe({ x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f });
+      if (!pisable(i, j)) return false;
+    }
+    return true;
+  }
+  const gCost = new Float32Array(NA * NA), padre = new Int32Array(NA * NA), visto = new Uint32Array(NA * NA);
+  let marca = 0;
+  function aEstrella(desde, hasta) {
+    const [si, sj] = cercana(...celdaDe(desde)), [gi, gj] = cercana(...celdaDe(hasta));
+    const ini = sj * NA + si, fin = gj * NA + gi;
+    marca++; const heap = [], hq = (i, j) => Math.hypot(i - gi, j - gj);
+    const push = (k, f) => { heap.push([f, k]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, r = l + 1; let m = c; if (l < heap.length && heap[l][0] < heap[m][0]) m = l; if (r < heap.length && heap[r][0] < heap[m][0]) m = r; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return top; };
+    visto[ini] = marca; gCost[ini] = 0; padre[ini] = -1; push(ini, hq(si, sj));
+    let n = 0;
+    while (heap.length && n++ < 40000) {
+      const [, k] = pop(); if (k === fin) break;
+      const i = k % NA, j = (k / NA) | 0;
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue;
+        const ni = i + di, nj = j + dj; if (!pisable(ni, nj)) continue;
+        if (di && dj && (!pisable(i + di, j) || !pisable(i, j + dj))) continue;   // sin cortar esquinas de roca
+        const nk = nj * NA + ni, g = gCost[k] + (di && dj ? 1.4142 : 1);
+        if (visto[nk] === marca && g >= gCost[nk]) continue;
+        visto[nk] = marca; gCost[nk] = g; padre[nk] = k; push(nk, g + hq(ni, nj));
+      }
+    }
+    if (visto[fin] !== marca) return null;
+    const celdas = []; for (let k = fin; k !== -1; k = padre[k]) celdas.push(k);
+    celdas.reverse();
+    const pts = celdas.map(k => puntoDe(k % NA, (k / NA) | 0));
+    const lisa = [pts[0]];   // se queda solo con los quiebres (línea de vista)
+    let a = 0;
+    while (a < pts.length - 1) { let b = pts.length - 1; while (b > a + 1 && !vista(pts[a], pts[b])) b--; lisa.push(pts[b]); a = b; }
+    return lisa;
+  }
   const mundo = gltf.scene; escena.add(mundo); aviso.remove();
   const obj = n => mundo.getObjectByName(n);
   const aniso = render.capabilities.getMaxAnisotropy();
@@ -53,7 +116,7 @@ async function iniciar(caja) {
     o.castShadow = o.name !== 'agua' && !o.name.startsWith('llamas'); o.receiveShadow = true;
     for (const k of ['map', 'normalMap']) if (o.material[k]) o.material[k].anisotropy = aniso; });
   const agua = obj('agua');
-  if (agua) { Object.assign(agua.material, { transparent: true, depthWrite: false, opacity: 0.74, roughness: 0.12 }); agua.material.color.set('#8fb4bd'); }
+  if (agua) { Object.assign(agua.material, { transparent: true, depthWrite: false, opacity: 0.74, roughness: 0.35 }); agua.material.color.set('#8fb4bd'); }
   const llamas = obj('llamas');
   const PLANT = {};
   for (const n of ['pj_tanque', 'pj_luchador', 'pj_asesino', 'pj_mago', 'pj_tirador', 'pj_soporte', 'sb_melee', 'sb_mago', 'cr_lobo', 'cr_golem', 'cr_escarabajo']) { PLANT[n] = obj(n); if (PLANT[n]) PLANT[n].visible = false; }
@@ -278,9 +341,23 @@ async function iniciar(caja) {
 
   function mover(ent, destino, parar, h) {
     tmp.set(destino.x - ent.pos.x, 0, destino.z - ent.pos.z); const d = tmp.length();
+    if (d <= parar) return true;
+    let meta = destino;
+    if (ent.malla && !vista(ent.pos, destino)) {   // campeones: por los senderos, sin trepar acantilados
+      const r = ent.ruta;
+      if (!r || plano(r.destino, destino) > 2.5 || (t - r.t > 1.2 && plano(r.destino, destino) > 0.6)) {
+        const pts = aEstrella(ent.pos, destino);
+        ent.ruta = { destino: destino.clone(), pts: pts || [ent.pos.clone()], i: pts ? 1 : 0, t };   // sin camino: espera y vuelve a buscar
+      }
+      const R = ent.ruta;
+      while (R.i < R.pts.length - 1 && (plano(ent.pos, R.pts[R.i]) < 0.7 || vista(ent.pos, R.pts[R.i + 1]))) R.i++;
+      meta = R.pts[Math.min(R.i, R.pts.length - 1)];
+      tmp.set(meta.x - ent.pos.x, 0, meta.z - ent.pos.z);
+    } else if (ent.malla) ent.ruta = null;
     const prisa = ent.malla && d > 18 && t > ent.combateHasta ? 1.7 : 1;   // los trayectos largos (volver de la base) se recorren más rápido
-    if (d > parar) { ent.pos.addScaledVector(tmp.normalize(), Math.min(d - parar, ent.vel * prisa * h)); ent.yaw = Math.atan2(tmp.x, tmp.z); ent.mov = prisa; return false; }
-    return true;
+    const paso = Math.min(meta === destino ? d - parar : tmp.length(), ent.vel * prisa * h);
+    if (paso > 1e-4) { ent.pos.addScaledVector(tmp.normalize(), paso); ent.yaw = Math.atan2(tmp.x, tmp.z); ent.mov = prisa; }
+    return false;
   }
   const mirar = (ent, p) => { ent.yaw = Math.atan2(p.x - ent.pos.x, p.z - ent.pos.z); };
   const alcance = (p, b, extra = 0) => plano(p.pos, b.pos) <= p.rango + extra;
@@ -494,7 +571,7 @@ async function iniciar(caja) {
         const a = cr.aggro;
         if (a && a.vivo && plano(a.pos, cr.base) < 14) {
           cr.yaw = Math.atan2(a.pos.x - cr.pos.x, a.pos.z - cr.pos.z);
-          if (plano(a.pos, cr.pos) > 2.2 + cr.esc) { tmp.set(a.pos.x - cr.pos.x, 0, a.pos.z - cr.pos.z).normalize(); cr.pos.addScaledVector(tmp, 4 * h); }
+          if (plano(a.pos, cr.pos) > 2.2 + cr.esc) { tmp.set(a.pos.x - cr.pos.x, 0, a.pos.z - cr.pos.z).normalize(); const sig = cr.pos.clone().addScaledVector(tmp, 4 * h); if (pisable(...celdaDe(sig))) cr.pos.copy(sig); }
           else if (cr.cd <= 0) { cr.cd = 1.2; cr.atkT = t; dano(a, 0.025, 0.35); }
         } else {
           cr.aggro = null; tmp.set(cr.base.x - cr.pos.x, 0, cr.base.z - cr.pos.z);
@@ -689,7 +766,7 @@ async function iniciar(caja) {
     foco.lerp(focoMeta, 1 - Math.exp(-real * 2.2));
     if (modoCam === 'accion') {
       const k = t > FIN - 1 ? 1.1 : 1;
-      camara.position.set(foco.x + 3, suelo(foco.x, foco.z) + 23 * k, foco.z + 19 * k); camara.lookAt(foco.x, suelo(foco.x, foco.z) + 1.5, foco.z);
+      camara.position.set(foco.x + 3, suelo(foco.x, foco.z) + 20 * k, foco.z + 17 * k); camara.lookAt(foco.x, suelo(foco.x, foco.z) + 1.5, foco.z);
     } else {
       const c = Math.max(0, Math.min(1, (t - FIN) / 6)), f2 = new THREE.Vector3(0, 0, 6).lerp(nucleos[perdedor].pos, c);
       camara.position.set(f2.x + Math.sin(t * 0.05) * 4, 128 - c * 72, f2.z + 80 - c * 40); camara.lookAt(f2);
