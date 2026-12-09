@@ -12,15 +12,19 @@ function bd(): PDO
     $ini = parse_ini_file(getenv('ARCANA_INI') ?: RUTA_CONFIG, true, INI_SCANNER_RAW);
     if (!$ini || empty($ini['bd'])) throw new RuntimeException('Sin configuración de base de datos');
     $c = $ini['bd'];
-    $pdo = new PDO(
-        "mysql:host={$c['host']};dbname={$c['nombre']};charset=utf8mb4",
-        $c['usuario'], trim($c['clave'], '"'),
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,      // consultas preparadas reales (RNF-03)
-        ]
-    );
+    $opciones = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,      // consultas preparadas reales (RNF-03)
+    ];
+    // Conexión cifrada con TLS hasta bd-16 (HZ-12): con "ca" en db.ini, la app exige TLS y verifica que el
+    // certificado del servidor sea el de bd-16 (sin esa verificación, alguien en medio podría hacerse pasar por la base)
+    if (!empty($c['ca'])) {
+        $pref = class_exists('Pdo\\Mysql') ? 'Pdo\\Mysql::ATTR_' : 'PDO::MYSQL_ATTR_';   // nombres nuevos desde PHP 8.4
+        $opciones[constant($pref . 'SSL_CA')] = trim($c['ca'], '"');
+        $opciones[constant($pref . 'SSL_VERIFY_SERVER_CERT')] = true;
+    }
+    $pdo = new PDO("mysql:host={$c['host']};dbname={$c['nombre']};charset=utf8mb4", $c['usuario'], trim($c['clave'], '"'), $opciones);
     return $pdo;
 }
 
@@ -119,11 +123,21 @@ function exigir_rol(string $rol, string $accion): array
     return $u;
 }
 
+const LIMITE_ACCIONES_MINUTO = 60;   // por IP: frena scripts que inundan la app de formularios (SC-5)
+
 function exigir_post(): void
 {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
         exit('Método no permitido');
+    }
+    // Cada acción deja una fila en registro_cambios: si una IP pasa del límite en el último minuto, se frena
+    $n = (int)fila('SELECT COUNT(*) AS n FROM registro_cambios WHERE ip = ? AND fecha > NOW() - INTERVAL 1 MINUTE', [ip()])['n'];
+    if ($n >= LIMITE_ACCIONES_MINUTO) {
+        if ($n === LIMITE_ACCIONES_MINUTO) registrar('limite', 'Más de ' . LIMITE_ACCIONES_MINUTO . ' acciones en un minuto desde esta IP', false);
+        http_response_code(429);
+        header('Retry-After: 60');
+        exit('Demasiadas solicitudes. Espera un minuto.');
     }
     $t = $_POST['csrf'] ?? '';
     if (!is_string($t) || !hash_equals($_SESSION['csrf'] ?? '', $t)) {
