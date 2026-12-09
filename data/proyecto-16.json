@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "marca": "2026-12-09T02:10:00.000Z",
+  "marca": "2026-12-09T02:58:00.000Z",
   "proyecto": {
     "nn": "16",
     "estudiante": "Rafael Morales",
@@ -726,10 +726,10 @@
       "nombre": "Quitar la salida a Internet de bd-16",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T29",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T45",
@@ -737,10 +737,10 @@
       "nombre": "Snapshots de los volúmenes de ambas instancias",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-08",
+      "termino": "2026-12-08",
       "dependeDe": "T44",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T46",
@@ -748,10 +748,10 @@
       "nombre": "Pruebas P1 a P10 con captura y control NIST",
       "rol": "Auditoría",
       "responsable": "Rafael Morales (aud_16)",
-      "inicio": "",
+      "inicio": "2026-12-08",
       "termino": "",
       "dependeDe": "T44",
-      "estado": "Pendiente"
+      "estado": "En curso"
     },
     {
       "id": "T47",
@@ -1477,6 +1477,26 @@
       "tarea": "T43",
       "control": "CP-9, CP-10",
       "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "bd-16 sin salida a Internet: la subred privada solo tiene la ruta local y los paquetes se instalaron con una instancia temporal (AMI) que luego se eliminó; no quedó NAT ni ruta transitoria que retirar.",
+      "responsable": "Administración",
+      "comando": "Verificación: tabla rt-privada-16 con solo 10.16.0.0/16 → local; curl desde bd-16 sin respuesta (P4).",
+      "justificacion": "Cumple la exigencia de retirar la salida temporal sin depender de un NAT Gateway.",
+      "tarea": "T44",
+      "control": "SC-7",
+      "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-08",
+      "configuracion": "Snapshots de todos los volúmenes de web-16 y bd-16 (sistema de 8 GiB y volumen LUKS de 1 GiB de cada una).",
+      "responsable": "Administración",
+      "comando": "EC2 → Instantáneas → Crear instantánea → Tipo de recurso: Instancia (web-16 y bd-16).",
+      "justificacion": "Punto de recuperación antes de la defensa; el snapshot del volumen LUKS conserva el cifrado.",
+      "tarea": "T45",
+      "control": "CP-9, CP-10",
+      "evidencia": ""
     }
   ],
   "pruebas": [
@@ -1493,12 +1513,12 @@
     {
       "id": "P2",
       "objetivo": "Escaneo de puertos (nmap) a bd-16 desde el exterior",
-      "comando": "",
+      "comando": "Desde el PC: Test-NetConnection 54.83.128.99 -Port 443 y -Port 3306; desde web-16: nmap -Pn -p 22,80,443,3306 10.16.2.10; consola EC2 de bd-16 sin IP pública",
       "esperado": "Sin acceso; sin IP pública",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "Desde Internet solo responde la web (443 True, 3306 False, sin ping); bd-16 no tiene IP pública y desde web-16 solo muestra 22 y 3306 abiertos (80 y 443 filtered).",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "SC-7, CM-7"
     },
     {
       "id": "P3",
@@ -1553,12 +1573,12 @@
     {
       "id": "P8",
       "objetivo": "Lectura del volumen LUKS cerrado",
-      "comando": "",
+      "comando": "echo MARCA-SECRETA-16 > /respaldos/marca.txt; sync; grep -a -c en /dev/mapper/cifrado; umount y cryptsetup close; grep -a -c en /dev/nvme1n1; mount /dev/nvme1n1 /mnt",
       "esperado": "Datos ilegibles",
-      "obtenido": "",
-      "resultado": "Pendiente",
+      "obtenido": "Abierto: la marca aparece (1). Cerrado: 0 coincidencias en el disco y mount falla con \"unknown filesystem type crypto_LUKS\".",
+      "resultado": "Aprobada",
       "evidencia": "",
-      "control": ""
+      "control": "SC-28, SC-13"
     },
     {
       "id": "P9",
