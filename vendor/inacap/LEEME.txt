@@ -1,0 +1,2 @@
+Imágenes de la plantilla institucional INACAP (carta vertical): banda superior, línea de pie y contraportada.
+Se extrajeron de la plantilla oficial para que el informe PDF salga con el formato INACAP. Propiedad de INACAP.
