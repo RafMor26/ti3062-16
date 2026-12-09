@@ -121,11 +121,18 @@ canvas#mapa { width: 100%; max-width: 560px; display: block; margin: 12px 16px 1
   background: rgba(5, 8, 16, .6); padding: 8px 16px; border-radius: 4px; border: 1px solid rgba(127, 227, 255, .25); opacity: 0; transition: opacity .6s; }
 .escena3d.listo .pista { opacity: 1; }
 .escena3d.sobre-pc .pista { color: var(--verde); border-color: rgba(141, 255, 180, .5); }
+.escena3d.moviendo .pista { opacity: 0; }
 .escena3d .entrar-teclado { position: absolute; right: 18px; bottom: 18px; background: rgba(5, 8, 16, .7); color: var(--tenue); box-shadow: none; border: 1px solid #2a3a4a; font-weight: 400; }
-.con3d .monitor { opacity: 0; transform: scale(.94) translateY(12px); pointer-events: none; visibility: hidden; }
-.con3d.encendido .monitor { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .7s ease, transform .7s ease; }
+.con3d .monitor { opacity: 0; transform: scale(.94) translateY(12px); pointer-events: none; visibility: hidden;
+  transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s; }          /* al volver: se apaga antes de que la cámara se aleje */
+.con3d.encendido .monitor { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity .7s ease, transform .7s ease, visibility 0s; }
 .con3d.encendido .escena3d canvas { filter: blur(6px) brightness(.45) saturate(.8); }
-.con3d.encendido .escena3d .pista, .con3d.encendido .escena3d .entrar-teclado { display: none; }
+.volver { display: none; margin: 4px 16px 16px; width: calc(100% - 32px); background: transparent; color: var(--tenue); border: 1px solid var(--linea); box-shadow: none; font-weight: 400; }
+.volver:hover { color: var(--texto); border-color: var(--cian); }
+.con3d:not(.sin3d) .volver { display: block; }
+.entrada form + .volver { margin-top: 10px; }
+.con3d.encendido .escena3d .pista, .con3d.encendido .escena3d .entrar-teclado { opacity: 0; pointer-events: none; }
+.escena3d .entrar-teclado { transition: opacity .5s; }
 .con3d { background: #07060f; }
 .con3d::before { display: none; }
 

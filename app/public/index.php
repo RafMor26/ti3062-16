@@ -66,7 +66,8 @@ function entrar(): void
         . '<form method="post" action="?p=entrar">' . campo_csrf()
         . '<label>Usuario <input name="usuario" autocomplete="username" required maxlength="40"></label>'
         . '<label>Clave <input name="clave" type="password" autocomplete="current-password" required></label>'
-        . '<button>Entrar</button></form></section>', ['escena' => true, 'saltar' => $error !== '']);
+        . '<button>Entrar</button></form>'
+        . '<button type="button" class="volver" title="También con la tecla Esc">◂ Volver al escritorio</button></section>', ['escena' => true, 'saltar' => $error !== '']);
 }
 
 function salir(): void
