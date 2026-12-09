@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 /**
  * @param array $opc  'escena' => true muestra la entrada en 3D (solo en el inicio de sesión);
- *                    'saltar' => true la deja directamente dentro del monitor (por ejemplo tras un error).
+ *                    'saltar' => true la deja directamente dentro del monitor (por ejemplo tras un error);
+ *                    'apagado' => true parte pegada al monitor y se aleja (al cerrar sesión).
  */
 function pagina(string $titulo, string $contenido, array $opc = []): void
 {
@@ -29,7 +30,7 @@ function pagina(string $titulo, string $contenido, array $opc = []): void
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<title>' . e($titulo) . ' · Arcana Manager</title>'
         . '<link rel="stylesheet" href="estilo.css"></head><body>'
-        . ($escena ? '<div id="escena3d" class="escena3d" data-saltar="' . (empty($opc['saltar']) ? '0' : '1') . '">'
+        . ($escena ? '<div id="escena3d" class="escena3d" data-saltar="' . (empty($opc['saltar']) ? '0' : '1') . '" data-apagado="' . (empty($opc['apagado']) ? '0' : '1') . '">'
             . '<p class="pista">Haz clic en el PC para encenderlo</p>'
             . '<button type="button" class="entrar-teclado">Entrar ↵</button></div>' : '')
         . '<div class="monitor"><div class="pantalla">'
@@ -39,6 +40,7 @@ function pagina(string $titulo, string $contenido, array $opc = []): void
         . '</main><footer>Liga ficticia del MOBA “Arcana” · TI3062 · NN 16</footer></div>'
         . '<div class="placa" aria-hidden="true"><span><span class="led"></span>ARCANA-16</span><span class="rejilla-vent"></span></div></div>'
         . ($escena ? '<script type="module" src="entrada.js"></script>' : '')
+        . ($u ? '<script type="module" src="sistema.js"></script>' : '')
         . '</body></html>';
 }
 

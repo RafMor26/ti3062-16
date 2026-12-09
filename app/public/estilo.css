@@ -136,6 +136,16 @@ canvas#mapa { width: 100%; max-width: 560px; display: block; margin: 12px 16px 1
 .con3d { background: #07060f; }
 .con3d::before { display: none; }
 
+/* ---------- apagar: la pantalla se cierra como un CRT ---------- */
+.apagando .pantalla { animation: crt-apagar .6s ease-in forwards; transform-origin: center; }
+.apagando .placa .led { background: #2a3a2a; box-shadow: none; transition: background .4s .2s; }
+@keyframes crt-apagar {
+  0% { transform: scale(1, 1); filter: brightness(1); }
+  55% { transform: scale(1, .006); filter: brightness(3); }
+  80% { transform: scale(.25, .006); filter: brightness(4); opacity: 1; }
+  100% { transform: scale(0, .006); filter: brightness(5); opacity: 0; }
+}
+
 @media (max-width: 700px) {
   body { padding: 8px; } .monitor { padding: 12px 12px 36px; border-radius: 18px; } main { padding: 12px; }
   .tarjeta > table { display: block; overflow-x: auto; }
