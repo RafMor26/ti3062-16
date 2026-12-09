@@ -59,12 +59,14 @@ function entrar(): void
             $error = 'Usuario o clave incorrectos.';
         }
     }
-    pagina('Entrar', '<section class="tarjeta entrada"><h1>◆ Arcana Manager</h1><p>Liga de managers del MOBA Arcana</p>'
-        . ($error ? '<p class="mensaje error">' . e($error) . '</p>' : '')
+    pagina('Entrar', '<section class="tarjeta entrada"><h2>inicio_de_sesion.exe</h2>'
+        . '<p class="logo"><b>ARCANA</b><i>MANAGER</i></p>'
+        . '<p class="arranque">&gt; liga de managers del MOBA Arcana<br><span>&gt; conexión cifrada (HTTPS) · base de datos en red privada</span><br>&gt; identifícate<span class="cursor"></span></p>'
+        . ($error ? '<p class="mensaje error" role="alert">' . e($error) . '</p>' : '')
         . '<form method="post" action="?p=entrar">' . campo_csrf()
         . '<label>Usuario <input name="usuario" autocomplete="username" required maxlength="40"></label>'
         . '<label>Clave <input name="clave" type="password" autocomplete="current-password" required></label>'
-        . '<button>Entrar</button></form></section>');
+        . '<button>Entrar</button></form></section>', ['escena' => true, 'saltar' => $error !== '']);
 }
 
 function salir(): void
@@ -89,14 +91,14 @@ function inicio(): void
     $f = [];
     foreach ($tabla as $i => $e) {
         $mio = ($e['manager'] ?? null) === $u['nombre'] ? ' <span class="chip">tu equipo</span>' : '';
-        $f[] = [$i + 1, '<a href="?p=equipos#e' . $e['id'] . '">' . e($e['nombre']) . '</a>' . $mio, e($e['manager'] ?? '—'),
+        $f[] = ['<span class="puesto p' . ($i + 1) . '">' . ($i + 1) . '</span>', '<a href="?p=equipos#e' . $e['id'] . '">' . equipo_html((int)$e['id'], $e['nombre']) . '</a>' . $mio, e($e['manager'] ?? '—'),
                 $e['jugadas'], $e['ganadas'], $e['jugadas'] - $e['ganadas'], '<b>' . $e['puntos'] . '</b>'];
     }
-    $ult = filas("SELECT p.id, a.nombre AS azul, r.nombre AS rojo, g.nombre AS ganador
+    $ult = filas("SELECT p.id, a.id AS aid, a.nombre AS azul, r.id AS rid, r.nombre AS rojo, g.id AS gid, g.nombre AS ganador
                   FROM partidas p JOIN equipos a ON a.id = p.equipo_azul_id JOIN equipos r ON r.id = p.equipo_rojo_id
                   JOIN (SELECT DISTINCT partida_id, equipo_id FROM estadisticas WHERE gano = 1) w ON w.partida_id = p.id
                   JOIN equipos g ON g.id = w.equipo_id ORDER BY p.id DESC LIMIT 5");
-    $lu = array_map(fn($r) => ['<a href="?p=partida&id=' . $r['id'] . '">#' . $r['id'] . '</a>', e($r['azul']) . ' vs ' . e($r['rojo']), '🏆 ' . e($r['ganador'])], $ult);
+    $lu = array_map(fn($r) => ['<a href="?p=partida&id=' . $r['id'] . '">#' . $r['id'] . '</a>', equipo_html((int)$r['aid'], $r['azul']) . ' <i>vs</i> ' . equipo_html((int)$r['rid'], $r['rojo']), '🏆 ' . equipo_html((int)$r['gid'], $r['ganador'])], $ult);
     pagina('Liga', '<section class="tarjeta"><h2>' . e($t['nombre']) . '</h2><p class="sub">Del ' . e($t['inicio']) . ' al ' . e($t['termino'])
         . ' · victoria = 3 puntos</p>' . tabla_html(['#', 'Equipo', 'Manager', 'PJ', 'PG', 'PP', 'Pts'], $f) . '</section>'
         . '<section class="tarjeta"><h2>Últimos resultados</h2>' . tabla_html(['Partida', 'Enfrentamiento', 'Ganador'], $lu) . '</section>');
@@ -110,8 +112,8 @@ function equipos(): void
     foreach (filas('SELECT e.*, u.nombre AS manager FROM equipos e LEFT JOIN usuarios u ON u.id = e.manager_id WHERE e.temporada_id = ? ORDER BY e.nombre', [$t['id']]) as $e) {
         $js = filas("SELECT alias, rol, habilidad, valor FROM jugadores WHERE equipo_id = ?
                      ORDER BY FIELD(rol,'superior','jungla','central','inferior','soporte'), habilidad DESC", [$e['id']]);
-        $f = array_map(fn($j) => [e($j['alias']), e($j['rol']), $j['habilidad'], $j['valor']], $js);
-        $html .= '<section class="tarjeta" id="e' . $e['id'] . '"><h2>' . e($e['nombre'])
+        $f = array_map(fn($j) => [e($j['alias']), '<span class="rolj">' . e($j['rol']) . '</span>', $j['habilidad'], $j['valor']], $js);
+        $html .= '<section class="tarjeta" id="e' . $e['id'] . '"><h2>' . equipo_html((int)$e['id'], $e['nombre'])
             . ((int)$e['manager_id'] === (int)$u['id'] ? ' <span class="chip">tu equipo</span>' : '') . '</h2>'
             . '<p class="sub">Manager: ' . e($e['manager'] ?? 'sin asignar') . ' · Presupuesto: ' . $e['presupuesto'] . ' · Puntos: ' . $e['puntos'] . '</p>'
             . tabla_html(['Jugador', 'Rol', 'Habilidad', 'Valor'], $f) . '</section>';
@@ -123,7 +125,7 @@ function partidas(): void
 {
     $u = exigir_sesion();
     $t = temporada_activa();
-    $ps = filas("SELECT p.id, p.programada, a.nombre AS azul, r.nombre AS rojo,
+    $ps = filas("SELECT p.id, p.programada, a.id AS aid, a.nombre AS azul, r.id AS rid, r.nombre AS rojo,
                  (SELECT COUNT(*) FROM estadisticas s WHERE s.partida_id = p.id) AS filas
                  FROM partidas p JOIN equipos a ON a.id = p.equipo_azul_id JOIN equipos r ON r.id = p.equipo_rojo_id
                  WHERE p.temporada_id = ? ORDER BY p.programada DESC, p.id DESC", [$t['id']]);
@@ -135,7 +137,7 @@ function partidas(): void
             $accion .= ' <form method="post" action="?p=jugar" class="enlinea">' . campo_csrf()
                 . '<input type="hidden" name="id" value="' . $x['id'] . '"><button>Jugar</button></form>';
         }
-        $f[] = ['#' . $x['id'], e($x['programada']), e($x['azul']) . ' <i>vs</i> ' . e($x['rojo']), $estado, $accion];
+        $f[] = ['#' . $x['id'], e($x['programada']), equipo_html((int)$x['aid'], $x['azul']) . ' <i>vs</i> ' . equipo_html((int)$x['rid'], $x['rojo']), $estado, $accion];
     }
     $form = '';
     if ($u['rol'] === 'organizador') {
@@ -164,7 +166,8 @@ function partida(): void
                  JOIN jugadores j ON j.id = s.jugador_id JOIN campeones c ON c.id = s.campeon_id
                  WHERE s.partida_id = ? ORDER BY s.equipo_id = ? DESC, FIELD(j.rol,'superior','jungla','central','inferior','soporte')",
                 [$id, $p['equipo_azul_id']]);
-    $cab = '<section class="tarjeta"><h2>Partida #' . $p['id'] . ': <span class="azul">' . e($p['azul']) . '</span> vs <span class="rojo">' . e($p['rojo']) . '</span></h2>'
+    $cab = '<section class="tarjeta"><h2>Partida #' . $p['id'] . '</h2>'
+         . '<p class="resultado">' . equipo_html((int)$p['equipo_azul_id'], $p['azul']) . ' <span class="azul">(azul)</span> <i>vs</i> ' . equipo_html((int)$p['equipo_rojo_id'], $p['rojo']) . ' <span class="rojo">(rojo)</span></p>'
          . '<p class="sub">Programada para ' . e($p['programada']) . ' por ' . e($p['creador']) . '</p>';
     if (!$st) { pagina('Partida', $cab . '<p>Aún no se juega.</p></section>'); return; }
     $r = simular($p, recuperar_quintetos($p));
@@ -174,7 +177,7 @@ function partida(): void
     $datosAnim = [];
     foreach ($st as $s) {
         $lado = (int)$s['equipo_id'] === (int)$p['equipo_azul_id'] ? 'azul' : 'rojo';
-        $filas[] = ['<span class="' . $lado . '">●</span> ' . e($s['alias']), e($s['rol']), e($s['campeon']) . ' <small>' . e($s['clase']) . ' · ' . e($s['elemento']) . '</small>',
+        $filas[] = ['<span class="' . $lado . '">●</span> ' . e($s['alias']), '<span class="rolj">' . e($s['rol']) . '</span>', e($s['campeon']) . ' <small>' . e($s['clase']) . '</small>' . elemento($s['elemento']),
                     $s['asesinatos'] . ' / ' . $s['muertes'] . ' / ' . $s['asistencias'], number_format((int)$s['oro'], 0, ',', '.'), $s['gano'] ? '🏆' : ''];
         $datosAnim[] = ['l' => $lado, 'k' => (int)$s['asesinatos'], 'a' => e($s['alias'])];
     }
