@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../src/nucleo.php';
 require __DIR__ . '/../src/vistas.php';
 require __DIR__ . '/../src/simulacion.php';
+require __DIR__ . '/../src/admin.php';
 
 iniciar_sesion();
 
@@ -22,6 +23,11 @@ try {
         'fichajes' => fichajes(),
         'fichar'   => fichar(),
         'registro' => registro(),
+        'admin'    => admin(),
+        'temporada'=> crear_temporada(),
+        'cuenta'   => crear_cuenta(),
+        'agente'   => crear_agente(),
+        'campeon'  => crear_campeon(),
         default    => (function () { http_response_code(404); pagina('No encontrado', '<section class="tarjeta"><h2>Página no encontrada</h2></section>'); })(),
     };
 } catch (Throwable $t) {
@@ -101,11 +107,15 @@ function inicio(): void
     $ult = filas("SELECT p.id, a.id AS aid, a.nombre AS azul, r.id AS rid, r.nombre AS rojo, g.id AS gid, g.nombre AS ganador
                   FROM partidas p JOIN equipos a ON a.id = p.equipo_azul_id JOIN equipos r ON r.id = p.equipo_rojo_id
                   JOIN (SELECT DISTINCT partida_id, equipo_id FROM estadisticas WHERE gano = 1) w ON w.partida_id = p.id
-                  JOIN equipos g ON g.id = w.equipo_id ORDER BY p.id DESC LIMIT 5");
-    $lu = array_map(fn($r) => ['<a href="?p=partida&id=' . $r['id'] . '">#' . $r['id'] . '</a>', equipo_html((int)$r['aid'], $r['azul']) . ' <i>vs</i> ' . equipo_html((int)$r['rid'], $r['rojo']), '🏆 ' . equipo_html((int)$r['gid'], $r['ganador'])], $ult);
+                  JOIN equipos g ON g.id = w.equipo_id WHERE p.temporada_id = ? ORDER BY p.id DESC LIMIT 5", [$t['id']]);
+    $lu = array_map(function ($r) {
+        $m = mvp_partida((int)$r['id']);
+        return ['<a href="?p=partida&id=' . $r['id'] . '">#' . $r['id'] . '</a>', equipo_html((int)$r['aid'], $r['azul']) . ' <i>vs</i> ' . equipo_html((int)$r['rid'], $r['rojo']),
+                '🏆 ' . equipo_html((int)$r['gid'], $r['ganador']), $m ? '<span class="mvp">MVP</span> ' . e($m['alias']) : '—'];
+    }, $ult);
     pagina('Liga', '<section class="tarjeta"><h2>' . e($t['nombre']) . '</h2><p class="sub">Del ' . e($t['inicio']) . ' al ' . e($t['termino'])
         . ' · victoria = 3 puntos</p>' . tabla_html(['#', 'Equipo', 'Manager', 'PJ', 'PG', 'PP', 'Pts'], $f) . '</section>'
-        . '<section class="tarjeta"><h2>Últimos resultados</h2>' . tabla_html(['Partida', 'Enfrentamiento', 'Ganador'], $lu) . '</section>');
+        . '<section class="tarjeta"><h2>Últimos resultados</h2>' . tabla_html(['Partida', 'Enfrentamiento', 'Ganador', 'MVP'], $lu) . '</section>');
 }
 
 function equipos(): void
@@ -179,15 +189,21 @@ function partida(): void
     $ganador = $r['ganador'] === 'azul' ? $p['azul'] : $p['rojo'];
     $filas = [];
     $datosAnim = [];
+    $m = mvp($st);
     foreach ($st as $s) {
         $lado = (int)$s['equipo_id'] === (int)$p['equipo_azul_id'] ? 'azul' : 'rojo';
         $filas[] = ['<span class="' . $lado . '">●</span> ' . e($s['alias']), '<span class="rolj">' . e($s['rol']) . '</span>', e($s['campeon']) . ' <small>' . e($s['clase']) . '</small>' . elemento($s['elemento']),
-                    $s['asesinatos'] . ' / ' . $s['muertes'] . ' / ' . $s['asistencias'], number_format((int)$s['oro'], 0, ',', '.'), $s['gano'] ? '🏆' : ''];
+                    $s['asesinatos'] . ' / ' . $s['muertes'] . ' / ' . $s['asistencias'], number_format((int)$s['oro'], 0, ',', '.'),
+                    ($s['gano'] ? '🏆' : '') . ((int)$s['jugador_id'] === (int)($m['jugador_id'] ?? 0) ? ' <span class="mvp">MVP</span>' : '')];
         $datosAnim[] = ['l' => $lado, 'k' => (int)$s['asesinatos'], 'a' => e($s['alias'])];
     }
     $dr = implode(' · ', array_map(fn($d) => '<span class="' . $d['lado'] . '">' . e($d['elemento']) . '</span>', $r['dracos']));
+    $mvp = $m ? '<p class="destacado"><span class="mvp">MVP</span> <b>' . e($m['alias']) . '</b> con ' . e($m['campeon'])
+        . ' · ' . $m['asesinatos'] . '/' . $m['muertes'] . '/' . $m['asistencias'] . ' (KDA ' . number_format($m['kda'], 1, ',', '.') . ')'
+        . ' · ' . number_format((int)$m['oro'], 0, ',', '.') . ' de oro</p>' : '';
     pagina('Partida #' . $p['id'], $cab
         . '<p class="resultado">Ganó <b>' . e($ganador) . '</b> en ' . $r['minutos'] . ' minutos · Dracos: ' . $dr . '</p>'
+        . $mvp
         . '<canvas id="mapa" width="520" height="260" data-partida="' . e(json_encode($datosAnim)) . '" data-ganador="' . $r['ganador'] . '"></canvas>'
         . tabla_html(['Jugador', 'Rol', 'Campeón', 'K / D / A', 'Oro', ''], $filas)
         . '<p class="verificacion ' . ($ok ? 'ok' : 'error') . '">' . ($ok
@@ -307,8 +323,9 @@ function fichar(): void
         ejecutar('INSERT INTO fichajes (temporada_id, jugador_id, equipo_origen_id, equipo_destino_id, monto, usuario_id) VALUES (?, ?, NULL, ?, ?, ?)',
             [$t['id'], $jid, $mio['id'], $j['valor'], $u['id']]);
         $pdo->commit();
-    } catch (RuntimeException $x) {
+    } catch (Throwable $x) {
         $pdo->rollBack();
+        if ($x instanceof PDOException) throw $x;   // los errores de la base no se muestran al usuario
         registrar('fichar', "{$j['alias']}: " . $x->getMessage(), false);
         aviso($x->getMessage(), 'error');
         ir('fichajes');

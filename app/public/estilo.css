@@ -100,6 +100,10 @@ form.enlinea button { padding: 3px 10px; font-size: 13px; }
 .aviso > h2 { background: linear-gradient(90deg, var(--rojo), #c94a5a); }
 .resultado { font-size: 16px; } .resultado b { color: var(--oro); }
 .verificacion { margin-top: 12px; font: 13px var(--pixel); } .verificacion.ok { color: var(--verde); } .verificacion.error { color: var(--rojo); }
+/* MVP de la partida (RF-09) */
+.mvp { display: inline-block; padding: 0 6px; border-radius: 3px; background: var(--oro); color: #1b1300; font: 700 11px var(--titulo); letter-spacing: .06em; box-shadow: 0 0 8px rgba(242, 182, 90, .45); vertical-align: 1px; }
+.destacado { margin: 10px 0; padding: 8px 12px; border: 1px solid #6b5426; border-radius: 4px; background: #1f1708; font: 14px var(--pixel); }
+.destacado b { color: var(--oro); }
 canvas#mapa { width: 100%; max-width: 560px; display: block; margin: 12px 16px 14px; border-radius: 6px; border: 1px solid var(--linea); background: #0b1a12; }
 
 /* ---------- inicio de sesión (terminal) ---------- */
