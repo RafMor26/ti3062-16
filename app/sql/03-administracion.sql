@@ -27,3 +27,6 @@ GRANT DELETE ON ti3062_16.equipos    TO 'app_16'@'10.16.1.10';
 GRANT INSERT ON ti3062_16.jugadores TO 'app_16'@'10.16.1.10';
 GRANT INSERT ON ti3062_16.campeones TO 'app_16'@'10.16.1.10';
 GRANT INSERT (usuario, nombre, hash_clave) ON ti3062_16.usuarios TO 'app_16'@'10.16.1.10';
+
+-- Índice para los límites por IP (intentos de inicio de sesión y acciones por minuto)
+CREATE INDEX IF NOT EXISTS ix_registro_ip_fecha ON ti3062_16.registro_cambios (ip, fecha);
