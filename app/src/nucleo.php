@@ -63,12 +63,14 @@ function iniciar_sesion(): void
     ]);
     ini_set('session.use_strict_mode', '1');
     session_start();
-    // cierre por inactividad: 30 minutos
-    if (isset($_SESSION['ultimo']) && time() - $_SESSION['ultimo'] > 1800) {
+    // cierre por inactividad (30 minutos) y duración máxima de la sesión (8 horas) (AC-12)
+    if ((isset($_SESSION['ultimo']) && time() - $_SESSION['ultimo'] > 1800)
+        || (isset($_SESSION['desde']) && time() - $_SESSION['desde'] > 8 * 3600)) {
         $_SESSION = [];
         session_regenerate_id(true);
     }
     $_SESSION['ultimo'] = time();
+    $_SESSION['desde'] ??= time();
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 

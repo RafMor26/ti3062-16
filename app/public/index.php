@@ -48,18 +48,25 @@ function entrar(): void
         exigir_post();
         $nombre = trim((string)($_POST['usuario'] ?? ''));
         $clave = (string)($_POST['clave'] ?? '');
-        // Bloqueo por intentos fallidos desde la misma IP: 5 en 10 minutos
-        $fallos = fila("SELECT COUNT(*) AS n FROM registro_cambios WHERE accion = 'entrar' AND resultado = 'denegado'
-                        AND ip = ? AND fecha > NOW() - INTERVAL 10 MINUTE", [ip()])['n'];
-        if ($fallos >= 5) {
+        $u = fila('SELECT id, usuario, nombre, rol, hash_clave FROM usuarios WHERE usuario = ?', [mb_substr($nombre, 0, 40)]);
+        // Bloqueo por intentos fallidos (AC-7): 5 desde la misma IP en 10 minutos, o 10 contra la misma cuenta
+        // en 15 minutos aunque vengan de IPs distintas (ataque repartido contra una cuenta, por ejemplo organizador)
+        $fallosIp = fila("SELECT COUNT(*) AS n FROM registro_cambios WHERE accion = 'entrar' AND resultado = 'denegado'
+                          AND ip = ? AND fecha > NOW() - INTERVAL 10 MINUTE", [ip()])['n'];
+        $fallosCuenta = $u ? fila("SELECT COUNT(*) AS n FROM registro_cambios WHERE accion = 'entrar' AND resultado = 'denegado'
+                          AND usuario_id = ? AND fecha > NOW() - INTERVAL 15 MINUTE", [$u['id']])['n'] : 0;
+        if ($fallosIp >= 5 || $fallosCuenta >= 10) {
             $error = 'Demasiados intentos fallidos. Espera unos minutos.';
-            registrar('entrar', 'Bloqueado por intentos fallidos: ' . mb_substr($nombre, 0, 40), false);
+            registrar('entrar', 'Bloqueado por intentos fallidos: ' . mb_substr($nombre, 0, 40), false, $u['id'] ?? null);
         } else {
-            $u = fila('SELECT id, usuario, nombre, rol, hash_clave FROM usuarios WHERE usuario = ?', [$nombre]);
-            if ($u && password_verify($clave, $u['hash_clave'])) {
+            // Si el usuario no existe se calcula igual un hash con el mismo costo: la respuesta tarda lo mismo
+            // y no se puede saber por el tiempo qué nombres de usuario existen
+            $ok = $u ? password_verify($clave, $u['hash_clave']) : (password_hash($clave, PASSWORD_DEFAULT) === '');
+            if ($u && $ok) {
                 session_regenerate_id(true);
                 unset($u['hash_clave']);
                 $_SESSION['usuario'] = $u;
+                $_SESSION['desde'] = time();
                 $_SESSION['csrf'] = bin2hex(random_bytes(32));
                 registrar('entrar', 'Inicio de sesión', true);
                 ir('inicio');
