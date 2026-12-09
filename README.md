@@ -10,7 +10,7 @@ Sistema web de gestión, planificación y documentación de la Evaluación 4 de 
 
 ## Estado
 
-Completo para la entrega: 17 de 17 pruebas aprobadas, 30 de 32 controles NIST SP 800-53 verificados con pruebas y 67 evidencias. La infraestructura en AWS y la aplicación del caso (Arcana Manager) están desplegadas.
+Completo para la entrega: 17 de 17 pruebas aprobadas, 30 de 32 controles NIST SP 800-53 verificados con pruebas y 68 evidencias. La infraestructura en AWS y la aplicación del caso (Arcana Manager) están desplegadas.
 
 ## Uso
 
