@@ -44,9 +44,8 @@ for p in ['equipos','partidas','partida&id=1','fichajes','admin','registro']:
     r=nueva().get(B+'?p='+p,allow_redirects=False); chk('Sesión','Sin sesión: '+p, r.status_code in (302,403) and 'Lobos' not in r.text)
 s=nueva(); s.cookies.set('arcana','fijadaporatacante123456',domain='127.0.0.1'); s,r=login('lobos','lobos-local',s)
 chk('Sesión','Fijación de sesión: el id cambia al entrar', s.cookies.get('arcana')!='fijadaporatacante123456', s.cookies.get('arcana'))
-cookie=r.history[0].headers.get('Set-Cookie','') if r.history else ''
-ck=[subprocess.run(['curl','-skI',B+'?p=entrar'],capture_output=True,text=True).stdout]
-chk('Sesión','Cookie Secure + HttpOnly + SameSite=Strict', any('secure' in c.lower() and 'httponly' in c.lower() and 'samesite=strict' in c.lower() for c in ck), ck[:1])
+ck=[l for l in subprocess.run(['curl','-skI',B+'?p=entrar'],capture_output=True,text=True).stdout.splitlines() if l.lower().startswith('set-cookie')]
+chk('Sesión','Cookie Secure + HttpOnly + SameSite=Strict', any('secure' in c.lower() and 'httponly' in c.lower() and 'samesite=strict' in c.lower() for c in ck), ck[0].split(';',1)[1].strip() if ck else '')
 vieja=s.cookies.get('arcana'); t=tok(s,'inicio'); s.post(B+'?p=salir',data={'csrf':t})
 s2=nueva(); s2.cookies.set('arcana',vieja,domain='127.0.0.1'); r=s2.get(B+'?p=inicio',allow_redirects=False)
 chk('Sesión','Tras Apagar, la cookie vieja ya no sirve', r.status_code==302)
@@ -69,8 +68,9 @@ for p,data in [('admin',None),('registro',None),('programar',{'azul':1,'rojo':2,
 r=o.post(B+'?p=fichar',data={'csrf':to,'jugador':1},allow_redirects=False); chk('Roles','Organizador → fichar = 403', r.status_code==403, r.status_code)
 reg=o.get(B+'?p=registro').text; chk('Roles','Los intentos quedan en el registro como denegados', reg.count('Rol manager sin permiso')>=9, reg.count('Rol manager sin permiso'))
 # campo rol en cuenta (asignación masiva)
-r=o.post(B+'?p=cuenta',data={'csrf':to,'usuario':'colado','nombre':'Colado','clave':'colado-12345','equipo':'4','rol':'organizador'})
-s_c,_=login('colado','colado-12345'); chk('Roles','Enviar rol=organizador al crear cuenta no sirve', '<b>manager</b>' in s_c.get(B).text or 'colado' not in s_c.get(B).text, aviso(r))
+eq_libre=re.search(r'name="equipo" required><option value="(\d+)"', o.get(B+'?p=admin').text).group(1)
+r=o.post(B+'?p=cuenta',data={'csrf':to,'usuario':'colado','nombre':'Colado','clave':'luna-roja-de-marte','equipo':eq_libre,'rol':'organizador'})
+s_c,_=login('colado','luna-roja-de-marte'); chk('Roles','Enviar rol=organizador al crear cuenta no sirve: queda manager', 'creada' in aviso(r) and '<b>manager</b>' in s_c.get(B).text, aviso(r))
 
 desbloquear()
 # ---------- D. CSRF
