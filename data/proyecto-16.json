@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "marca": "2026-12-09T03:55:00.000Z",
+  "marca": "2026-12-09T14:52:59.000Z",
   "proyecto": {
     "nn": "16",
     "estudiante": "Rafael Morales",
@@ -24,7 +24,7 @@
     "actores": [
       "Manager: jugador registrado que administra su propio equipo, ficha jugadores, define la alineación y elige campeones.",
       "Organizador de la liga: crea temporadas, programa el calendario, administra campeones y jugadores libres y resuelve disputas.",
-      "Espectador: visitante sin cuenta que consulta la tabla de posiciones y reproduce partidas.",
+      "Espectador: integrante de la comunidad sin equipo que quiere ver la tabla y las partidas; en esta versión todas las vistas requieren cuenta, así que una vista pública de solo lectura queda como mejora futura.",
       "Administración (adm_16): opera y asegura la infraestructura en AWS (red, servidores, respaldos).",
       "Desarrollo (dev_16): mantiene y despliega la aplicación web.",
       "Auditoría (aud_16): revisa registros de acceso, cambios de configuración y la trazabilidad de los resultados."
@@ -40,7 +40,7 @@
     ],
     "necesidades": [
       "Integridad de resultados, presupuestos y fichajes: nadie debe poder alterarlos fuera de las reglas del juego.",
-      "Confidencialidad de las credenciales y correos de los managers.",
+      "Confidencialidad de las credenciales de los managers y del organizador.",
       "Disponibilidad durante las jornadas de la liga y recuperación ante pérdida de datos.",
       "Trazabilidad de los cambios administrativos y de los accesos a los servidores."
     ],
@@ -72,7 +72,7 @@
     {
       "id": "RF-01",
       "tipo": "Funcional",
-      "descripcion": "Registro e inicio de sesión de managers con correo y contraseña.",
+      "descripcion": "Inicio de sesión de managers y organizador con usuario y contraseña; las cuentas de manager las crea el organizador.",
       "prioridad": "Alta"
     },
     {
@@ -219,32 +219,32 @@
     {
       "id": "H6",
       "nombre": "Red AWS",
-      "fecha": ""
+      "fecha": "2026-12-08"
     },
     {
       "id": "H7",
       "nombre": "Endurecimiento",
-      "fecha": ""
+      "fecha": "2026-12-08"
     },
     {
       "id": "H8",
       "nombre": "App del caso",
-      "fecha": ""
+      "fecha": "2026-12-08"
     },
     {
       "id": "H9",
       "nombre": "Disponibilidad",
-      "fecha": ""
+      "fecha": "2026-12-08"
     },
     {
       "id": "H10",
       "nombre": "Validación",
-      "fecha": ""
+      "fecha": "2026-12-09"
     },
     {
       "id": "H11",
       "nombre": "Entrega y defensa",
-      "fecha": ""
+      "fecha": "2026-12-14"
     }
   ],
   "tareas": [
@@ -815,10 +815,10 @@
       "nombre": "Exportar el JSON final a data/proyecto-16.json",
       "rol": "Desarrollo",
       "responsable": "Rafael Morales (dev_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
       "dependeDe": "T51",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T53",
@@ -826,10 +826,10 @@
       "nombre": "Generar el PDF y revisar que no tenga llaves, QR ni secretos",
       "rol": "Auditoría",
       "responsable": "Rafael Morales (aud_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
       "dependeDe": "T52",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T54",
@@ -837,8 +837,8 @@
       "nombre": "Ensayo de defensa: cambiar un dato, regenerar el PDF y repetir pruebas",
       "rol": "Auditoría",
       "responsable": "Rafael Morales (aud_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-13",
+      "termino": "2026-12-13",
       "dependeDe": "T53",
       "estado": "Pendiente"
     },
@@ -848,8 +848,8 @@
       "nombre": "Infraestructura encendida el día de la defensa",
       "rol": "Administración",
       "responsable": "Rafael Morales (adm_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-14",
+      "termino": "2026-12-14",
       "dependeDe": "T54",
       "estado": "Pendiente"
     }
@@ -930,8 +930,8 @@
     {
       "nombre": "Cuentas de la app (manager y organizador)",
       "tipo": "Usuario",
-      "controlAcceso": "Registro con correo y contraseña guardada con password_hash; sesión con cookie HttpOnly y Secure que expira por inactividad; bloqueo temporal tras intentos fallidos.",
-      "controles": "IA-2, IA-5(1), AC-7, AC-12"
+      "controlAcceso": "Cuentas creadas solo por el organizador (siempre con rol manager) con clave según política y guardada con password_hash; sesión con cookie HttpOnly, Secure y SameSite=Strict que expira por inactividad (30 min) y a las 8 horas; bloqueo temporal por IP y por cuenta tras intentos fallidos; mismo mensaje y tiempo de respuesta exista o no el usuario.",
+      "controles": "IA-2, IA-5(1), IA-6, AC-7, AC-12"
     },
     {
       "nombre": "Roles de la app (manager y organizador)",
@@ -942,20 +942,20 @@
     {
       "nombre": "Endpoints web de la app (formularios y vistas)",
       "tipo": "API / endpoint",
-      "controlAcceso": "Solo por HTTPS (443); requieren sesión válida salvo la tabla de posiciones pública; validan las entradas en el servidor y usan consultas preparadas.",
-      "controles": "SC-8, AC-3, SI-10"
+      "controlAcceso": "Solo por HTTPS (443) con HSTS y CSP; todas las vistas requieren sesión válida; cada acción exige POST con token CSRF y el rol correcto; validan las entradas en el servidor, usan consultas preparadas, limitan 60 acciones por minuto por IP y muestran errores genéricos.",
+      "controles": "SC-8, AC-3, SI-10, SC-5, SI-11"
     },
     {
-      "nombre": "Endpoint de simulación (/api/simular.php)",
+      "nombre": "Acción de simulación de partidas (?p=jugar)",
       "tipo": "API / endpoint",
-      "controlAcceso": "Solo el organizador puede invocarlo; no acepta resultados enviados por el cliente: calcula la partida en el servidor con la semilla y la guarda.",
+      "controlAcceso": "Solo el organizador puede invocarla (POST con token CSRF); no acepta resultados enviados por el cliente: calcula la partida en el servidor con la semilla y la guarda en una transacción; cada partida se puede verificar después.",
       "controles": "AC-3, SI-7, SI-10"
     },
     {
       "nombre": "Base de datos ti3062_16 (MariaDB, puerto 3306)",
       "tipo": "Base de datos",
-      "controlAcceso": "Escucha solo en la IP privada de bd-16; el Security Group acepta 3306 únicamente desde gs-web-16 y UFW solo desde la IP de web-16; la subred privada no tiene ruta a Internet.",
-      "controles": "SC-7, CM-7, AC-3"
+      "controlAcceso": "Escucha solo en la IP privada de bd-16; el Security Group acepta 3306 únicamente desde gs-web-16 y UFW solo desde la IP de web-16; la subred privada no tiene ruta a Internet. Toda conexión por red exige TLS (require_secure_transport) y la app verifica el certificado de bd-16.",
+      "controles": "SC-7, CM-7, AC-3, SC-8, SC-13"
     },
     {
       "nombre": "Usuario de base de datos app_16",
@@ -974,6 +974,12 @@
       "tipo": "Registros",
       "controlAcceso": "Escritos por root y el sistema; el grupo auditoria los lee solo mediante los comandos permitidos en sudoers; la app solo inserta en registro_cambios (sin UPDATE ni DELETE).",
       "controles": "AU-2, AU-6, AU-9, AU-12"
+    },
+    {
+      "nombre": "Sistema de gestión (ti3062-16.pages.dev)",
+      "tipo": "API / endpoint",
+      "controlAcceso": "Sitio estático de solo lectura en Cloudflare Pages, sin servidor ni base de datos; HTTPS con HSTS; CSP que solo permite scripts del propio sitio y prohíbe incrustarlo en otras páginas; menús bloqueados sin la llave de acceso (en el código solo está su hash SHA-256). Los datos del proyecto son públicos por requisito (repositorio público).",
+      "controles": "SC-8, SI-10, CM-7"
     }
   ],
   "controles": [
@@ -1026,10 +1032,10 @@
       "codigo": "AC-12",
       "nombre": "Cierre de sesión",
       "riesgo": "Sesiones abandonadas que otro puede reutilizar.",
-      "punto": "ClientAliveInterval 300 y ClientAliveCountMax 2 en SSH; la sesión de la app expira tras 30 minutos de inactividad.",
+      "punto": "ClientAliveInterval 300 y ClientAliveCountMax 2 en SSH; la sesión de la app expira tras 30 minutos de inactividad y dura como máximo 8 horas.",
       "capa": "Aplicación",
       "requerimiento": "RNF-03",
-      "estado": "Implementado"
+      "estado": "Verificado"
     },
     {
       "codigo": "AC-17",
@@ -1152,10 +1158,10 @@
       "codigo": "IA-5(1)",
       "nombre": "Autenticación basada en contraseña",
       "riesgo": "Robo de contraseñas guardadas en la base de datos.",
-      "punto": "Contraseñas de la app con password_hash (bcrypt); nunca se guardan en texto plano.",
+      "punto": "Contraseñas de la app con password_hash (bcrypt), nunca en texto plano; política de claves según NIST SP 800-63B: mínimo 10 caracteres, sin secuencias ni repeticiones, sin el usuario o el nombre y fuera de una lista de claves comunes.",
       "capa": "Aplicación",
       "requerimiento": "RNF-03",
-      "estado": "Implementado"
+      "estado": "Verificado"
     },
     {
       "codigo": "SC-7",
@@ -1197,10 +1203,10 @@
       "codigo": "SI-10",
       "nombre": "Validación de la información de entrada",
       "riesgo": "Inyección SQL o datos inválidos que alteran la liga.",
-      "punto": "Consultas preparadas y validación de tipos y rangos en el servidor para cada formulario.",
+      "punto": "Consultas preparadas y validación de tipos, rangos, fechas y largos en el servidor para cada formulario; caracteres de control y < > rechazados en textos.",
       "capa": "Aplicación",
       "requerimiento": "RNF-03",
-      "estado": "Implementado"
+      "estado": "Verificado"
     },
     {
       "codigo": "SI-2",
@@ -1210,6 +1216,60 @@
       "capa": "Proveedor",
       "requerimiento": "RNF-05",
       "estado": "Planificado"
+    },
+    {
+      "codigo": "SC-13",
+      "nombre": "Protección criptográfica",
+      "riesgo": "Datos o credenciales legibles si alguien intercepta el tráfico o roba un disco.",
+      "punto": "TLS 1.2/1.3 en HTTPS y en la conexión web-16 → bd-16 (TLS 1.3); LUKS2 (AES-XTS) en /respaldos; claves de la app con bcrypt; llaves SSH ED25519.",
+      "capa": "Red",
+      "requerimiento": "RNF-06, RNF-08, RNF-03",
+      "estado": "Verificado"
+    },
+    {
+      "codigo": "SC-5",
+      "nombre": "Protección contra denegación de servicio",
+      "riesgo": "Un script que inunda la app de formularios y la deja sin responder.",
+      "punto": "Límite de 60 acciones por minuto por IP en la app (respuesta 429), bloqueo de inicio de sesión por IP y por cuenta, fail2ban y MaxAuthTries 3 en SSH.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-10",
+      "estado": "Verificado"
+    },
+    {
+      "codigo": "IA-6",
+      "nombre": "Retroalimentación del autenticador",
+      "riesgo": "Que la respuesta del inicio de sesión revele qué usuarios existen.",
+      "punto": "Mensaje único \"Usuario o clave incorrectos\" y mismo tiempo de respuesta exista o no el usuario (se calcula un hash igual); el campo de clave nunca se muestra.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "estado": "Verificado"
+    },
+    {
+      "codigo": "SI-11",
+      "nombre": "Manejo de errores",
+      "riesgo": "Mensajes de error que muestran rutas, consultas SQL o versiones a un atacante.",
+      "punto": "La app muestra un mensaje genérico y registra el detalle solo en el log del servidor; los errores de la base nunca llegan al usuario; Apache sin versión (ServerTokens Prod) y sin /server-status.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "estado": "Verificado"
+    },
+    {
+      "codigo": "SA-11",
+      "nombre": "Pruebas y evaluación del desarrollador",
+      "riesgo": "Fallas de seguridad en la app que nadie probó antes de publicarla.",
+      "punto": "Pruebas automáticas de seguridad (app/pruebas/seguridad.py, 95 casos) sobre una copia local con la misma configuración de Apache y de la base, antes de cada despliegue.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "estado": "Verificado"
+    },
+    {
+      "codigo": "CA-8",
+      "nombre": "Pruebas de penetración",
+      "riesgo": "Vulnerabilidades que solo aparecen al atacar el sistema como lo haría un atacante.",
+      "punto": "Ataques simulados contra la app: inyección SQL, XSS, CSRF, fijación de sesión, escalada de rol, fuerza bruta, carreras y archivos expuestos; hallazgos HZ-13 a HZ-18 corregidos.",
+      "capa": "Aplicación",
+      "requerimiento": "RNF-03",
+      "estado": "Verificado"
     }
   ],
   "infraestructura": {
@@ -1875,7 +1935,7 @@
       "justificacion": "El motor no acepta conexiones fuera de la red privada; el esquema impone integridad referencial.",
       "tarea": "T38",
       "control": "SC-7, CM-6",
-      "evidencia": ""
+      "evidencia": "E50, E51, E58"
     },
     {
       "fecha": "2026-12-08",
@@ -1959,13 +2019,13 @@
     },
     {
       "fecha": "2026-12-09",
-      "configuracion": "Pruebas de seguridad automatizadas de la app (93 casos) y correcciones: tiempo de respuesta igual en el inicio de sesión, bloqueo por cuenta, política de claves, cierre condicionado de temporada, duración máxima de sesión, cabeceras HSTS/Permissions-Policy/COOP/CORP y módulos status y autoindex desactivados.",
+      "configuracion": "Pruebas de seguridad automatizadas de la app (95 casos) y correcciones: tiempo de respuesta igual en el inicio de sesión, bloqueo por cuenta, política de claves, cierre condicionado de temporada, duración máxima de sesión, cabeceras HSTS/Permissions-Policy/COOP/CORP y módulos status y autoindex desactivados.",
       "responsable": "Desarrollo",
       "comando": "python3 app/pruebas/seguridad.py; despliegue con app/deploy/instalar.sh",
       "justificacion": "Verificar la app como lo haría un atacante antes de la defensa y cerrar lo encontrado (HZ-13 a HZ-18).",
       "tarea": "T40",
       "control": "SA-11, CA-8, AC-7, IA-5, AC-12",
-      "evidencia": ""
+      "evidencia": "E62"
     },
     {
       "fecha": "2026-12-09",
@@ -1974,8 +2034,18 @@
       "comando": "app/deploy/actualizar-servidor.bat (instalar.sh en web-16; 03-administracion.sql y bd-tls.sh en bd-16; web-tls.sh en web-16)",
       "justificacion": "Cerrar los pendientes de la revisión de seguridad: HZ-12 (base sin cifrar), HZ-11 (certificado autofirmado) y la falta de un límite general de solicitudes.",
       "tarea": "T40",
-      "control": "SC-8, SC-13, SC-5, SC-17",
+      "control": "SC-8, SC-13, SC-5",
       "evidencia": "E67"
+    },
+    {
+      "fecha": "2026-12-09",
+      "configuracion": "Sistema de gestión: cabeceras de seguridad en Cloudflare Pages (_headers: CSP solo con scripts del propio sitio, X-Frame-Options DENY, frame-ancestors 'none', HSTS, Permissions-Policy); el código del sistema pasa de un script dentro de index.html a gestion.js para que la CSP no necesite 'unsafe-inline' en scripts. Informe PDF con el formato institucional de INACAP.",
+      "responsable": "Desarrollo",
+      "comando": "_headers y gestion.js en el repositorio; verificado con todos los módulos, la portada 3D y el PDF sin violaciones de CSP",
+      "justificacion": "El sitio publicado no enviaba CSP ni protección contra incrustación (clickjacking); con la CSP, un script inyectado no se ejecutaría.",
+      "tarea": "T53",
+      "control": "SC-8, SI-10, CM-7",
+      "evidencia": ""
     }
   ],
   "pruebas": [
@@ -2076,7 +2146,7 @@
       "esperado": "MariaDB rechaza UPDATE y DELETE sobre partidas (sin privilegio)",
       "obtenido": "MariaDB responde \"UPDATE command denied to user app_16\"; además la página de cada partida recalcula el resultado con la semilla y marca cualquier alteración.",
       "resultado": "Aprobada",
-      "evidencia": "",
+      "evidencia": "E49",
       "control": "AC-6, SI-7"
     },
     {
@@ -2299,8 +2369,8 @@
   "cia": [
     {
       "dimension": "Confidencialidad",
-      "controles": "bd-16 en subred privada sin IP pública ni ruta a Internet; Security Groups y UFW con origen mínimo; SSH solo con llave ED25519 y TOTP para administración; LUKS2 en /respaldos; HTTPS en la app; credenciales de la BD fuera del código (/etc/ti3062/db.ini, 640); claves de la app con bcrypt; app_16 sin acceso a otras bases.",
-      "verificacion": "P2 (bd-16 no visible desde Internet), P4 (sin salida), P5 y P6 (SSH sin contraseña, sin root y con TOTP), P8 (volumen cerrado ilegible), P3 (app_16 solo desde web-16)."
+      "controles": "bd-16 en subred privada sin IP pública ni ruta a Internet; Security Groups y UFW con origen mínimo; SSH solo con llave ED25519 y TOTP para administración; LUKS2 en /respaldos; HTTPS en la app y TLS 1.3 entre web-16 y bd-16 con certificado verificado; credenciales de la BD fuera del código (/etc/ti3062/db.ini, 640); claves de la app con bcrypt; app_16 sin acceso a otras bases.",
+      "verificacion": "P2 (bd-16 no visible desde Internet), P4 (sin salida), P5 y P6 (SSH sin contraseña, sin root y con TOTP), P8 (volumen cerrado ilegible), P3 (app_16 solo desde web-16), P17 (conexión de la app a la base cifrada con TLS 1.3)."
     },
     {
       "dimension": "Integridad",
