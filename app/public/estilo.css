@@ -180,3 +180,27 @@ canvas#mapa { width: 100%; max-width: 560px; display: block; margin: 12px 0 14px
   .usuario98 { display: none; } table { display: block; overflow-x: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .cursor::after { animation: none; } .con3d.encendido .monitor { transition: none; } }
+
+/* ---------- Repetición 3D de la partida (arena3d.js) ---------- */
+#arena3d:empty { display: none; }
+#arena3d { position: relative; margin: 12px 0 14px; border: 2px solid; border-color: var(--bajo); background: #0b1a12; overflow: hidden; user-select: none; }
+.arena-lienzo { display: block; width: 100%; }
+.arena-etiquetas { position: absolute; inset: 0; pointer-events: none; }
+.arena-nombre { position: absolute; left: 0; top: 0; font: bold 11px/1 Tahoma, sans-serif; color: #fff; padding: 2px 4px; background: rgba(0,0,0,.55); border-left: 3px solid; white-space: nowrap; transition: opacity .3s; }
+.arena-nombre.azul { border-color: #6c9bff; } .arena-nombre.rojo { border-color: #ff6b6b; }
+.arena-nombre.mvp-et { background: #f2b65a; color: #2a1a00; }
+.arena-hud { position: absolute; inset: 0; pointer-events: none; font: 12px Tahoma, sans-serif; color: #fff; }
+.arena-marcador { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: var(--cara); color: #000; padding: 3px 10px; border: 2px solid; border-color: var(--alto); }
+.arena-marcador b { font-size: 18px; min-width: 22px; text-align: center; }
+.arena-marcador .azul { color: #1b45b5; } .arena-marcador .rojo { color: #b51b1b; }
+.arena-dracos { position: absolute; top: 46px; left: 50%; transform: translateX(-50%); display: flex; gap: 60px; }
+.arena-dracos span { display: flex; gap: 3px; min-width: 40px; }
+.arena-dracos .azul { justify-content: flex-end; }
+.arena-dracos i { width: 10px; height: 10px; transform: rotate(45deg); border: 1px solid #000; }
+.arena-feed { position: absolute; right: 8px; top: 8px; margin: 0; padding: 0; list-style: none; text-align: right; }
+.arena-feed li { background: rgba(0,0,0,.6); padding: 3px 6px; margin-bottom: 3px; }
+.arena-feed .azul { color: #8fb3ff; } .arena-feed .rojo { color: #ff9b9b; }
+.arena-botones { position: absolute; left: 8px; bottom: 8px; display: flex; gap: 4px; pointer-events: auto; }
+.arena-botones button { min-width: 34px; }
+.arena-cartel { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); margin: 0; background: var(--cara); color: #000; padding: 10px 18px; font-size: 16px; border: 2px solid; border-color: var(--alto); box-shadow: 4px 4px 0 rgba(0,0,0,.5); }
+.arena-cartel .azul { color: #1b45b5; } .arena-cartel .rojo { color: #b51b1b; }
