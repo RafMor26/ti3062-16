@@ -1,14 +1,18 @@
-# Arcana Manager · pruebas automáticas de seguridad y de lógica de la app (93 casos).
+# Arcana Manager · pruebas automáticas de seguridad y de lógica de la app (95 casos).
 # SOLO contra una copia local (Apache con app/deploy/arcana.conf + MariaDB con 01, 02 y 03), NUNCA contra
 # web-16: crea cuentas, temporadas y partidas, simula ataques y borra el contador de intentos fallidos.
 # Uso:  bash app/pruebas/reiniciar_bd.sh && python3 app/pruebas/seguridad.py
 # Requiere: python3 con requests, openssl, curl, y acceso como root a la MariaDB local.
+import requests, re, html, time, threading, datetime as dt, urllib3, statistics, subprocess
 from zoneinfo import ZoneInfo
 urllib3.disable_warnings()
 B='https://127.0.0.1/'
 R=[]  # (categoria, prueba, ok, detalle)
 def chk(cat, nombre, ok, det=''): R.append((cat,nombre,bool(ok),det)); print(('OK  ' if ok else 'FALLA'), cat, '|', nombre, '|', det)
-def desbloquear(): subprocess.run(['mariadb','ti3062_16','-e',"DELETE FROM registro_cambios WHERE accion='entrar' AND resultado='denegado'"])
+def desbloquear():
+    # Borra los intentos fallidos de inicio de sesión y "envejece" el registro 2 minutos, para que los límites
+    # por IP (que también se prueban) no frenen el resto de los casos; las filas del registro se conservan
+    subprocess.run(['mariadb','ti3062_16','-e',"DELETE FROM registro_cambios WHERE accion='entrar' AND resultado='denegado'; UPDATE registro_cambios SET fecha = fecha - INTERVAL 2 MINUTE"])
 desbloquear()
 def nueva(): s=requests.Session(); s.verify=False; s.trust_env=False; return s
 def tok(s,p='entrar'): 
@@ -53,6 +57,7 @@ def t_login(u):
     s=nueva(); t=tok(s); a=time.perf_counter(); s.post(B+'?p=entrar',data={'csrf':t,'usuario':u,'clave':'x'*12}); return time.perf_counter()-a
 # (se mide al final para no gastar los 5 intentos antes)
 
+desbloquear()
 # ---------- C. Autorización (P9 ampliada)
 o,_=login('organizador','organizador-local'); m,_=login('lobos','lobos-local')
 to=tok(o,'inicio'); tm=tok(m,'inicio')
@@ -67,6 +72,7 @@ reg=o.get(B+'?p=registro').text; chk('Roles','Los intentos quedan en el registro
 r=o.post(B+'?p=cuenta',data={'csrf':to,'usuario':'colado','nombre':'Colado','clave':'colado-12345','equipo':'4','rol':'organizador'})
 s_c,_=login('colado','colado-12345'); chk('Roles','Enviar rol=organizador al crear cuenta no sirve', '<b>manager</b>' in s_c.get(B).text or 'colado' not in s_c.get(B).text, aviso(r))
 
+desbloquear()
 # ---------- D. CSRF
 r=o.post(B+'?p=programar',data={'azul':1,'rojo':2,'fecha':'2027-01-10T20:00'}); chk('CSRF','POST sin token = 400', r.status_code==400, r.status_code)
 r=o.post(B+'?p=programar',data={'csrf':tm,'azul':1,'rojo':2,'fecha':'2027-01-10T20:00'}); chk('CSRF','Token de otra sesión = 400', r.status_code==400, r.status_code)
@@ -74,6 +80,7 @@ r=o.post(B+'?p=programar',data={'csrf[]':'x','azul':1,'rojo':2}); chk('CSRF','To
 r=o.get(B+'?p=programar&azul=1&rojo=2&fecha=2027-01-10T20:00'); chk('CSRF','Acción por GET = 405', r.status_code==405, r.status_code)
 s=nueva(); r=s.post(B+'?p=entrar',data={'usuario':'lobos','clave':'lobos-local'}); chk('CSRF','Login sin token = 400', r.status_code==400, r.status_code)
 
+desbloquear()
 # ---------- E. Inyección
 for u in ["' OR '1'='1' -- ","admin'#","\" OR 1=1 -- "]:
     s,r=login(u,"' OR '1'='1"); chk('Inyección SQL','Login con '+repr(u), 'Apagar' not in r.text, aviso(r))
@@ -139,6 +146,12 @@ if f:
     r=m.get(B+'?p=inicio',allow_redirects=False); chk('Sesión','Inactividad de 31 min cierra la sesión', r.status_code==302, r.status_code)
 else: chk('Sesión','Inactividad (archivo de sesión no encontrado)', False, sid)
 
+desbloquear()
+# ---------- G. Límite general de acciones por IP (SC-5)
+codigos=[o.post(B+'?p=programar',data={'csrf':'x'}).status_code for _ in range(70)]
+chk('Límite','70 formularios en un minuto: se frena con 429', 429 in codigos and codigos.count(429)>=10, f'primer 429 en el intento {codigos.index(429)+1 if 429 in codigos else "-"}')
+desbloquear()
+r=o.post(B+'?p=agente',data={'csrf':to,'alias':'TrasLimite','rol':'soporte','habilidad':'40','valor':'50'}); chk('Límite','Pasado el minuto la app vuelve a responder', 'disponible' in aviso(r), aviso(r))
 desbloquear()
 # ---------- B2. Enumeración por tiempo y fuerza bruta (al final: bloquea la IP 10 minutos)
 t_ok=[t_login('lobos') for _ in range(2)]; t_no=[t_login('noexiste') for _ in range(2)]; desbloquear()
