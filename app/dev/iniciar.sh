@@ -31,5 +31,10 @@ SQL
   echo "Cuentas de la vista previa: organizador / organizador-local · lobos / lobos-local"
 fi
 
+# Ampliaciones de la base (03-*.sql en adelante): se pueden repetir sin problema
+for f in app/sql/0[3-9]*.sql; do
+  [ -e "$f" ] && sed -e "s/10\.16\.1\.10/localhost/g" "$f" | sudo mariadb >/dev/null
+done
+
 echo "Vista previa en http://localhost:8080  (Ctrl+C para detener)"
 ARCANA_INI="$PWD/$DEV/db.local.ini" php -S 0.0.0.0:8080 -t app/public "$DEV/router.php"

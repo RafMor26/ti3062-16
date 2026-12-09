@@ -15,6 +15,7 @@ $ini    = Join-Path $raiz 'app\dev\db.local.ini'
 $PUERTO_BD = 3307                 # no choca con un MySQL/MariaDB que ya tengas en 3306
 $TUBERIA   = 'ArcanaDev16'        # conexión local del administrador (root) por "named pipe"
 $PUERTO_WEB = 8080
+$utf8 = New-Object System.Text.UTF8Encoding($false)
 
 function Paso($t) { Write-Host "`n== $t" -ForegroundColor Cyan }
 function Descargar($url, $destino, $sha256) {
@@ -107,7 +108,6 @@ if (-not (SqlRoot @('-e', 'SELECT 1'))) {
 if (-not (SqlRoot @('-e', 'USE ti3062_16')) -or -not (Test-Path $ini)) {
     Paso 'Creando la base local ti3062_16'
     $sqlDir = (Join-Path $raiz 'app\sql') -replace '\\', '/'
-    $utf8 = New-Object System.Text.UTF8Encoding($false)
     SqlRoot @('-e', 'DROP DATABASE IF EXISTS ti3062_16; DROP USER IF EXISTS app_16@127.0.0.1') | Out-Null
     if (-not (SqlRoot @('-e', "source $sqlDir/01-esquema.sql"))) { throw 'Falló 01-esquema.sql' }
 
@@ -136,6 +136,16 @@ UPDATE equipos SET manager_id = LAST_INSERT_ID() WHERE nombre = 'Lobos de Ceniza
     Remove-Item $tmpSql
     if (-not $ok) { throw 'Falló la creación de cuentas locales' }
     Write-Host '   Base lista.'
+}
+
+# 5b. Ampliaciones de la base (03-*.sql en adelante): se aplican en cada inicio y se pueden repetir sin problema
+Get-ChildItem (Join-Path $raiz 'app\sql') -Filter '*.sql' | Where-Object { $_.Name -notmatch '^0[12]-' } | Sort-Object Name | ForEach-Object {
+    $sql = (Get-Content $_.FullName -Raw -Encoding UTF8) -replace '10\.16\.1\.10', '127.0.0.1'
+    $tmpSql = Join-Path $herr '_ampliacion.sql'
+    [IO.File]::WriteAllText($tmpSql, $sql, $utf8)
+    $ok = SqlRoot @('-e', "source $($tmpSql -replace '\\', '/')")
+    Remove-Item $tmpSql
+    if (-not $ok) { throw "Falló $($_.Name)" }
 }
 
 # 6. Servidor web de PHP con los archivos del repositorio: cada cambio se ve al recargar
