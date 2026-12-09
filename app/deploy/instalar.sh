@@ -1,0 +1,22 @@
+#!/bin/bash
+# Arcana Manager · instala o actualiza la app en web-16 desde el repositorio.
+# Uso:  sudo bash app/deploy/instalar.sh   (desde la carpeta del repositorio clonado)
+set -euo pipefail
+ORIGEN=$(cd "$(dirname "$0")/.." && pwd)
+DESTINO=/var/www/arcana
+
+install -d -m 750 -o root -g www-data "$DESTINO"
+rm -rf "$DESTINO/public" "$DESTINO/src"
+cp -r "$ORIGEN/public" "$ORIGEN/src" "$DESTINO/"
+# Apache (www-data) solo puede leer: no puede modificar el código
+chown -R root:www-data "$DESTINO"
+find "$DESTINO" -type d -exec chmod 750 {} +
+find "$DESTINO" -type f -exec chmod 640 {} +
+
+install -m 644 "$ORIGEN/deploy/arcana.conf" /etc/apache2/sites-available/arcana.conf
+a2enmod -q ssl headers rewrite >/dev/null
+a2dissite -q 000-default >/dev/null 2>&1 || true
+a2ensite -q arcana >/dev/null
+apache2ctl configtest
+systemctl reload apache2
+echo "Arcana Manager instalada en $DESTINO"
