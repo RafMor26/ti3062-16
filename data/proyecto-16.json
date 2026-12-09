@@ -1906,7 +1906,7 @@
     },
     {
       "fecha": "2026-12-09",
-      "configuracion": "Ampliación de la app para RF-06, RF-09 y RF-10: panel Admin del organizador (temporadas, cuentas de manager, agentes libres y campeones) y MVP de cada partida. Nuevos permisos de app_16 por columna: INSERT en usuarios sin la columna rol (por defecto 'manager'), UPDATE solo de temporadas.activa y equipos.manager_id; sigue sin ALL, DELETE ni UPDATE en partidas.",
+      "configuracion": "Ampliación de la app para RF-06, RF-09 y RF-10: panel Admin del organizador (temporadas, cuentas de manager, agentes libres y campeones) y MVP de cada partida. Nuevos permisos de app_16 por columna: INSERT en usuarios sin la columna rol (por defecto 'manager'), UPDATE solo de temporadas.activa y equipos.manager_id; DELETE solo en temporadas y equipos para eliminar una temporada creada por error (las claves foráneas impiden borrar una con partidas o fichajes); sigue sin ALL y sin UPDATE ni DELETE en partidas, estadísticas, draft, fichajes y registro_cambios. Las partidas solo se programan desde ahora hasta el término de la temporada.",
       "responsable": "Desarrollo",
       "comando": "sudo mariadb < app/sql/03-administracion.sql (en bd-16); despliegue de la app en web-16 con app/deploy/instalar.sh",
       "justificacion": "Completar los requerimientos funcionales del organizador manteniendo el mínimo privilegio: aunque la app fuera comprometida, no puede crear cuentas de organizador ni modificar o borrar resultados.",
