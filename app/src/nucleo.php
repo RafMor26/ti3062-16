@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 const RUTA_CONFIG = '/etc/ti3062/db.ini';   // fuera de la carpeta pública (T41)
+date_default_timezone_set('America/Santiago');   // fechas de partidas y temporadas en hora de Chile
 
 function bd(): PDO
 {
@@ -150,6 +151,15 @@ function temporada_activa(): array
 {
     return fila('SELECT * FROM temporadas WHERE activa = 1 ORDER BY id DESC LIMIT 1')
         ?? throw new RuntimeException('No hay temporada activa');
+}
+
+/** Desde cuándo y hasta cuándo se puede programar una partida: desde ahora (o el inicio de la temporada) hasta su término. */
+function rango_programable(array $t): array
+{
+    $ahora = new DateTime('now');
+    $ahora->setTime((int)$ahora->format('H'), (int)$ahora->format('i'));
+    $inicio = new DateTime($t['inicio'] . ' 00:00');
+    return [max($ahora, $inicio), new DateTime($t['termino'] . ' 23:59')];
 }
 
 function entero(mixed $v): int

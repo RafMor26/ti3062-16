@@ -28,6 +28,7 @@ try {
         'cuenta'   => crear_cuenta(),
         'agente'   => crear_agente(),
         'campeon'  => crear_campeon(),
+        'eliminar_temporada' => eliminar_temporada(),
         default    => (function () { http_response_code(404); pagina('No encontrado', '<section class="tarjeta"><h2>Página no encontrada</h2></section>'); })(),
     };
 } catch (Throwable $t) {
@@ -155,6 +156,7 @@ function partidas(): void
     }
     $form = '';
     if ($u['rol'] === 'organizador') {
+        [$desde, $hasta] = rango_programable($t);
         $opc = '';
         foreach (filas('SELECT id, nombre FROM equipos WHERE temporada_id = ? ORDER BY nombre', [$t['id']]) as $e) {
             $opc .= '<option value="' . $e['id'] . '">' . e($e['nombre']) . '</option>';
@@ -162,8 +164,8 @@ function partidas(): void
         $form = '<section class="tarjeta"><h2>Programar partida</h2><form method="post" action="?p=programar" class="fila">' . campo_csrf()
             . '<label>Lado azul <select name="azul" required>' . $opc . '</select></label>'
             . '<label>Lado rojo <select name="rojo" required>' . $opc . '</select></label>'
-            . '<label>Fecha <input type="datetime-local" name="fecha" required></label><button>Programar</button></form>'
-            . '<p class="sub">La semilla del resultado la genera el servidor; nadie la elige ni la ve antes del partido.</p></section>';
+            . '<label>Fecha <input type="datetime-local" name="fecha" required min="' . $desde->format('Y-m-d\TH:i') . '" max="' . $hasta->format('Y-m-d\TH:i') . '"></label><button>Programar</button></form>'
+            . '<p class="sub">Fechas desde hoy hasta el ' . $hasta->format('d-m-Y') . ' (fin de la temporada). La semilla del resultado la genera el servidor; nadie la elige ni la ve antes del partido.</p></section>';
     }
     pagina('Partidas', $form . '<section class="tarjeta"><h2>Calendario</h2>' . tabla_html(['ID', 'Fecha', 'Enfrentamiento', 'Estado', ''], $f) . '</section>');
 }
@@ -268,10 +270,17 @@ function programar(): void
     $t = temporada_activa();
     $azul = entero($_POST['azul'] ?? 0);
     $rojo = entero($_POST['rojo'] ?? 0);
-    $fecha = DateTime::createFromFormat('Y-m-d\TH:i', (string)($_POST['fecha'] ?? ''));
+    $fecha = DateTime::createFromFormat('!Y-m-d\TH:i', (string)($_POST['fecha'] ?? ''));
     $validos = array_column(filas('SELECT id FROM equipos WHERE temporada_id = ?', [$t['id']]), 'id');
     if (!$fecha || $azul === $rojo || !in_array($azul, $validos, true) || !in_array($rojo, $validos, true)) {
         aviso('Datos inválidos: elige dos equipos distintos y una fecha.', 'error');
+        ir('partidas');
+    }
+    // La fecha no puede haber pasado y debe caer dentro de la temporada activa (la regla vale en el servidor, no solo en el formulario)
+    [$desde, $hasta] = rango_programable($t);
+    if ($fecha < $desde || $fecha > $hasta) {
+        registrar('programar_partida', 'Fecha fuera de rango: ' . $fecha->format('Y-m-d H:i'), false);
+        aviso('Fecha inválida: debe ser desde ahora (' . $desde->format('d-m-Y H:i') . ') hasta el término de la temporada (' . $hasta->format('d-m-Y') . ').', 'error');
         ir('partidas');
     }
     ejecutar('INSERT INTO partidas (temporada_id, equipo_azul_id, equipo_rojo_id, programada, semilla, creada_por) VALUES (?, ?, ?, ?, ?, ?)',
