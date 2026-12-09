@@ -15,6 +15,9 @@ foreach ($compartidos as $patron => $destino) {
     }
 }
 // misma política de contenido que en Apache, para ver los mismos errores que en el servidor
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+header('X-Frame-Options: DENY');
+header('X-Content-Type-Options: nosniff');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'");
 if ($ruta !== '/' && is_file(__DIR__ . '/../public' . $ruta)) return false;   // archivos estáticos de app/public
 require __DIR__ . '/../public/index.php';

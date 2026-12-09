@@ -26,6 +26,8 @@ find "$DESTINO" -type f -exec chmod 640 {} +
 install -m 644 "$ORIGEN/deploy/arcana.conf" /etc/apache2/sites-available/arcana.conf
 a2enmod -q ssl headers rewrite >/dev/null
 a2dissite -q 000-default >/dev/null 2>&1 || true
+# Sin /server-status ni listados automáticos: no se usan y revelan versión y tráfico del servidor a usuarios locales
+a2dismod -q -f status autoindex >/dev/null 2>&1 || true
 a2ensite -q arcana >/dev/null
 apache2ctl configtest
 systemctl reload apache2
