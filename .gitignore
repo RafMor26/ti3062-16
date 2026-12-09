@@ -3,3 +3,6 @@
 *.blend1
 modelos/_*_tmp.*
 modelos/vista_previa.png
+
+# vista previa local de la app (clave solo local)
+app/dev/db.local.ini
