@@ -1,0 +1,46 @@
+/* Arcana Manager · estilo nocturno inspirado en el póster de la habitación */
+:root { --fondo: #0f1020; --panel: #181a30; --panel2: #20233f; --linea: #2e3258; --texto: #e9e4d2; --tenue: #9d9ab8;
+  --oro: #f2b65a; --azul: #5aa9ff; --rojo: #ff6b6b; --verde: #7be495; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(1200px 600px at 20% -10%, #2a2050 0, transparent 60%), var(--fondo); color: var(--texto);
+  font: 15px/1.5 system-ui, "Segoe UI", sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 18px; padding: 12px 24px; background: rgba(10, 10, 25, .85); border-bottom: 1px solid var(--linea); flex-wrap: wrap; }
+.marca { color: var(--oro); font-weight: 800; font-size: 18px; text-decoration: none; letter-spacing: .04em; }
+.marca span { color: var(--azul); }
+nav { display: flex; align-items: center; gap: 4px; flex: 1; flex-wrap: wrap; }
+nav a { color: var(--tenue); text-decoration: none; padding: 6px 12px; border-radius: 6px; }
+nav a:hover, nav a.activo { color: var(--texto); background: var(--panel2); }
+.salir { margin-left: auto; display: flex; align-items: center; gap: 10px; color: var(--tenue); font-size: 13px; }
+main { width: min(1100px, 100%); margin: 0 auto; padding: 24px; flex: 1; }
+footer { text-align: center; color: var(--tenue); font-size: 12px; padding: 16px; }
+.tarjeta { background: var(--panel); border: 1px solid var(--linea); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+.tarjeta h1, .tarjeta h2 { margin: 0 0 6px; }
+.tarjeta h2 { font-size: 19px; color: var(--oro); }
+.sub { color: var(--tenue); margin: 0 0 12px; }
+.rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+.rejilla .tarjeta { margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid var(--linea); }
+th { color: var(--tenue); font-weight: 600; font-size: 13px; }
+td.vacio { color: var(--tenue); text-align: center; }
+a { color: var(--azul); }
+.azul { color: var(--azul); } .rojo { color: var(--rojo); }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--panel2); color: var(--tenue); font-size: 12px; }
+.chip.ok { background: #1d3b2a; color: var(--verde); } .chip.mal { background: #43202a; color: var(--rojo); }
+button { background: var(--oro); color: #1b1300; border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 700; cursor: pointer; }
+button:hover { filter: brightness(1.1); } button:disabled { opacity: .4; cursor: not-allowed; }
+.salir button { background: var(--panel2); color: var(--texto); }
+input, select { background: var(--fondo); color: var(--texto); border: 1px solid var(--linea); border-radius: 6px; padding: 7px 9px; font: inherit; }
+label { display: flex; flex-direction: column; gap: 4px; color: var(--tenue); font-size: 13px; }
+form.fila { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+form.enlinea { display: inline; }
+form.enlinea button { padding: 3px 10px; font-size: 13px; }
+.entrada { max-width: 380px; margin: 8vh auto; text-align: center; }
+.entrada h1 { color: var(--oro); }
+.entrada form { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; text-align: left; }
+.mensaje { padding: 10px 14px; border-radius: 8px; background: #1d3b2a; color: var(--verde); }
+.mensaje.error, .aviso { background: #43202a; color: #ffd1d1; }
+.resultado { font-size: 16px; }
+.verificacion { margin-top: 12px; font-size: 13px; } .verificacion.ok { color: var(--verde); } .verificacion.error { color: var(--rojo); }
+canvas { width: 100%; max-width: 520px; display: block; margin: 8px 0 14px; border-radius: 10px; border: 1px solid var(--linea); background: #0b1a12; }
+small { color: var(--tenue); }
