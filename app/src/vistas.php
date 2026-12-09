@@ -1,5 +1,5 @@
 <?php
-// Arcana Manager · plantilla de página: la app se muestra dentro del monitor CRT ("Arcana OS").
+// Arcana Manager · plantilla de página: la app se muestra dentro del monitor CRT, en una ventana estilo Windows 98.
 declare(strict_types=1);
 
 /**
@@ -22,10 +22,20 @@ function pagina(string $titulo, string $contenido, array $opc = []): void
             $nav .= '<a href="?p=' . $k . '"' . ($actual === $k ? ' class="activo" aria-current="page"' : '') . '>' . $v . '</a>';
         }
         $nav .= '<form method="post" action="?p=salir" class="salir">' . campo_csrf()
-            . '<span>' . e($u['nombre']) . ' · <b>' . e($u['rol']) . '</b></span><button title="Cerrar sesión">⏻ Apagar</button></form>';
+            . '<button title="Cerrar sesión">⏻ Apagar</button></form>';
     }
     $escena = !empty($opc['escena']);
     header('Content-Type: text/html; charset=utf-8');
+    // Dentro del monitor: escritorio turquesa con una ventana estilo Windows 98, igual que el sistema de gestión
+    $ventana = $u
+        ? '<div class="ventana98"><header class="titulo98"><span class="marca"><span aria-hidden="true">◆</span> ARCANA MANAGER — ' . e($titulo) . '</span>'
+            . '<span class="usuario98">' . e($u['nombre']) . ' · <b>' . e($u['rol']) . '</b></span></header>'
+            . '<header class="barra"><nav aria-label="Secciones">' . $nav . '</nav></header>'
+            . '<main class="cuerpo98"><h1 class="pagina98">' . e($titulo) . '</h1>'
+            . ($aviso ? '<p class="mensaje ' . e($aviso[0]) . '" role="status">' . e($aviso[1]) . '</p>' : '')
+            . $contenido . '</main>'
+            . '<footer class="estado98"><span>Liga ficticia del MOBA “Arcana”</span><span>TI3062 · NN 16</span></footer></div>'
+        : '<main class="solo-dialogo">' . ($aviso ? '<p class="mensaje ' . e($aviso[0]) . '" role="status">' . e($aviso[1]) . '</p>' : '') . $contenido . '</main>';
     echo '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<title>' . e($titulo) . ' · Arcana Manager</title>'
@@ -33,11 +43,7 @@ function pagina(string $titulo, string $contenido, array $opc = []): void
         . ($escena ? '<div id="escena3d" class="escena3d" data-saltar="' . (empty($opc['saltar']) ? '0' : '1') . '" data-apagado="' . (empty($opc['apagado']) ? '0' : '1') . '">'
             . '<p class="pista">Haz clic en el PC para encenderlo</p>'
             . '<button type="button" class="entrar-teclado">Entrar ↵</button></div>' : '')
-        . '<div class="monitor"><div class="pantalla">'
-        . '<header class="barra"><a class="marca" href="?p=inicio"><span>◆</span> ARCANA OS</a><nav aria-label="Secciones">' . $nav . '</nav></header><main>'
-        . ($aviso ? '<p class="mensaje ' . e($aviso[0]) . '" role="status">' . e($aviso[1]) . '</p>' : '')
-        . $contenido
-        . '</main><footer>Liga ficticia del MOBA “Arcana” · TI3062 · NN 16</footer></div>'
+        . '<div class="monitor"><div class="pantalla">' . $ventana . '</div>'
         . '<div class="placa" aria-hidden="true"><span><span class="led"></span>ARCANA-16</span><span class="rejilla-vent"></span></div></div>'
         . ($escena ? '<script type="module" src="entrada.js"></script>' : '')
         . ($u ? '<script type="module" src="sistema.js"></script>' : '')

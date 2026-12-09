@@ -189,7 +189,7 @@ function partida(): void
                  JOIN jugadores j ON j.id = s.jugador_id JOIN campeones c ON c.id = s.campeon_id
                  WHERE s.partida_id = ? ORDER BY s.equipo_id = ? DESC, FIELD(j.rol,'superior','jungla','central','inferior','soporte')",
                 [$id, $p['equipo_azul_id']]);
-    $cab = '<section class="tarjeta"><h2>Partida #' . $p['id'] . '</h2>'
+    $cab = '<section class="tarjeta"><h2>Enfrentamiento</h2>'
          . '<p class="resultado">' . equipo_html((int)$p['equipo_azul_id'], $p['azul']) . ' <span class="azul">(azul)</span> <i>vs</i> ' . equipo_html((int)$p['equipo_rojo_id'], $p['rojo']) . ' <span class="rojo">(rojo)</span></p>'
          . '<p class="sub">Programada para ' . e($p['programada']) . ' por ' . e($p['creador']) . '</p>';
     if (!$st) { pagina('Partida', $cab . '<p>Aún no se juega.</p></section>'); return; }
