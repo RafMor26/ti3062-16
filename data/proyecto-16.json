@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "marca": "2026-12-09T03:40:00.000Z",
+  "marca": "2026-12-09T03:55:00.000Z",
   "proyecto": {
     "nn": "16",
     "estudiante": "Rafael Morales",
@@ -517,10 +517,10 @@
       "nombre": "Botón que genera el PDF (secciones 0 a 7)",
       "rol": "Desarrollo",
       "responsable": "Rafael Morales (dev_16)",
-      "inicio": "",
-      "termino": "",
+      "inicio": "2026-12-09",
+      "termino": "2026-12-09",
       "dependeDe": "T24",
-      "estado": "Pendiente"
+      "estado": "Hecho"
     },
     {
       "id": "T26",
