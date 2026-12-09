@@ -21,6 +21,6 @@ if (cont) {
     if (e.key === 'Escape' && document.body.classList.contains('encendido')) escena?.salir();
   });
   import('./entrada3d.js')
-    .then(m => { escena = m.iniciarEntrada(cont, { alEntrar: encender, alSalir: apagar, saltar: cont.dataset.saltar === '1' }); })
+    .then(m => { escena = m.iniciarEntrada(cont, { alEntrar: encender, alSalir: apagar, saltar: cont.dataset.saltar === '1', apagado: cont.dataset.apagado === '1' }); })
     .catch(e => { console.warn('Sin escena 3D:', e); document.body.classList.add('sin3d'); encender(); });
 }

@@ -34,6 +34,8 @@ try {
 function entrar(): void
 {
     if (usuario()) ir('inicio');
+    $apagado = !empty($_SESSION['apagado']);
+    unset($_SESSION['apagado']);
     $error = '';
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exigir_post();
@@ -67,7 +69,7 @@ function entrar(): void
         . '<label>Usuario <input name="usuario" autocomplete="username" required maxlength="40"></label>'
         . '<label>Clave <input name="clave" type="password" autocomplete="current-password" required></label>'
         . '<button>Entrar</button></form>'
-        . '<button type="button" class="volver" title="También con la tecla Esc">◂ Volver al escritorio</button></section>', ['escena' => true, 'saltar' => $error !== '']);
+        . '<button type="button" class="volver" title="También con la tecla Esc">◂ Volver al escritorio</button></section>', ['escena' => true, 'saltar' => $error !== '', 'apagado' => $apagado && $error === '']);
 }
 
 function salir(): void
@@ -76,6 +78,7 @@ function salir(): void
     if (usuario()) registrar('salir', 'Cierre de sesión', true);
     $_SESSION = [];
     session_regenerate_id(true);
+    $_SESSION['apagado'] = 1;   // la pantalla de entrada parte pegada al monitor y la cámara se aleja
     ir('entrar');
 }
 

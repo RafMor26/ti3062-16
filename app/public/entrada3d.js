@@ -10,7 +10,7 @@ const { GLTFLoader } = THREE;
 const ACERCAR = { Lampara_: .45, Lapicero_: .17, Papel_3: .12, Calendario_: .2, Taza_: -.04 };
 const DESPL_LAMPARA = new THREE.Vector3(ACERCAR.Lampara_, 0, 0);
 
-export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false }) {
+export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false, apagado = false }) {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -38,6 +38,11 @@ export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false }
   let modo = 'espera', inicioCarga = 0;
   function dibujarPantalla(t) {
     const ctx = texPantalla.ctx, w = 320, h = 240;
+    if (modo === 'negro') {
+      ctx.fillStyle = '#020306'; ctx.fillRect(0, 0, w, h);
+      const a = Math.max(0, 1 - (t - inicioCarga) * 1.4); ctx.fillStyle = `rgba(220,240,255,${a})`; ctx.beginPath(); ctx.arc(w / 2, h / 2, 3, 0, 7); ctx.fill();
+      texPantalla.needsUpdate = true; return;
+    }
     ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, w, h);
     const g = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, 220); g.addColorStop(0, 'rgba(40,70,130,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -52,7 +57,7 @@ export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false }
     ctx.font = '13px monospace';
     if (modo === 'espera') { if (Math.floor(t * 1.6) % 2 === 0) { ctx.fillStyle = '#8dffb4'; ctx.fillText('> haz clic para entrar_', w / 2, 214); } }
     else if (modo === 'cargando') { const n = Math.max(0, Math.min(20, Math.floor((t - inicioCarga) * 14))); ctx.fillStyle = '#8dffb4'; ctx.fillText('cargando ' + '█'.repeat(n).padEnd(20, '░'), w / 2, 214); }
-    else { ctx.fillStyle = '#7fa39a'; ctx.fillText('hasta pronto', w / 2, 214); }
+    else if (modo === 'cerrado') { ctx.fillStyle = '#7fa39a'; ctx.fillText('sesión cerrada · hasta pronto', w / 2, 214); }
     for (let y = 0; y < h; y += 3) { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0, y, w, 1); }
     texPantalla.needsUpdate = true;
   }
@@ -141,10 +146,14 @@ export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false }
     atm?.marcarSucio();
     contenedor.classList.add('listo');
     if (saltar) entrar(true);
+    else if (apagado) {           // venía de "Apagar": la cámara se aleja del monitor apagado y el PC vuelve a esperar
+      estado = 'saliendo'; t0 = performance.now(); contenedor.classList.add('moviendo');
+      setTimeout(() => { if (estado !== 'dentro') { modo = 'cerrado'; inicioCarga = performance.now() / 1000; } }, 1300);
+    }
   }, undefined, e => { console.error('No se pudo cargar la escena', e); alEntrar(); });
 
   // ---------- estados: fuera → entrando → dentro → saliendo → fuera ----------
-  let estado = 'fuera', t0 = 0;
+  let estado = apagado ? 'quieto' : 'fuera', t0 = 0;
   const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2(9, 9);
   let sobrePC = false;
   const sobre = ev => {
@@ -226,6 +235,7 @@ export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false }
     requestAnimationFrame(cuadro);
   }
   function arrancar() { if (corriendo) return; corriendo = true; ultimo = performance.now(); requestAnimationFrame(cuadro); }
+  if (apagado) { ponerCamara(1); modo = 'negro'; inicioCarga = performance.now() / 1000; }
   tamano(); dibujarPantalla(0); arrancar();
   return { entrar: () => entrar(), salir };
 }
