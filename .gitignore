@@ -6,3 +6,6 @@ modelos/vista_previa.png
 
 # vista previa local de la app (clave solo local)
 app/dev/db.local.ini
+
+# vista previa en Windows: PHP y MariaDB portátiles + datos locales
+app/dev/.herramientas/

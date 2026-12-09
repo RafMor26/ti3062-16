@@ -1,5 +1,5 @@
 #!/bin/bash
-# Arcana Manager · vista previa local en WSL (Ubuntu): misma pila que web-16 (PHP + MariaDB), sin AWS ni códigos.
+# Arcana Manager · vista previa local en WSL (Ubuntu). En Windows es más simple: doble clic en app\dev\windows\vista-previa.bat
 # Uso, desde la carpeta del repositorio dentro de WSL:   bash app/dev/iniciar.sh
 # Después abre en Windows:  http://localhost:8080   (los cambios en los archivos se ven al recargar)
 set -euo pipefail
