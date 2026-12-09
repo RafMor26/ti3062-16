@@ -43,22 +43,35 @@ export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false, 
       const a = Math.max(0, 1 - (t - inicioCarga) * 1.4); ctx.fillStyle = `rgba(220,240,255,${a})`; ctx.beginPath(); ctx.arc(w / 2, h / 2, 3, 0, 7); ctx.fill();
       texPantalla.needsUpdate = true; return;
     }
-    ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, w, h);
-    const g = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, 220); g.addColorStop(0, 'rgba(40,70,130,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    const cy = 92, pulso = 1 + Math.sin(t * 2) * .04;
+    // escritorio turquesa con una ventana estilo Windows 98, igual que la app cuando se enciende el monitor
+    ctx.fillStyle = '#2bb5b2'; ctx.fillRect(0, 0, w, h);
+    const bisel = (x, y, ww, hh, hundido) => {
+      ctx.fillStyle = hundido ? '#34343b' : '#c9cad0'; ctx.fillRect(x, y, ww, 2); ctx.fillRect(x, y, 2, hh);
+      ctx.fillStyle = hundido ? '#c9cad0' : '#34343b'; ctx.fillRect(x, y + hh - 2, ww, 2); ctx.fillRect(x + ww - 2, y, 2, hh);
+    };
+    const vx = 34, vy = 22, vw = 252, vh = 196;
+    ctx.fillStyle = '#000'; ctx.fillRect(vx + 1, vy + 1, vw, vh);
+    ctx.fillStyle = '#9e9fa6'; ctx.fillRect(vx, vy, vw, vh); bisel(vx, vy, vw, vh, false);
+    const tb = ctx.createLinearGradient(vx, 0, vx + vw, 0); tb.addColorStop(0, '#0c1d55'); tb.addColorStop(1, '#2c4a8c');
+    ctx.fillStyle = tb; ctx.fillRect(vx + 3, vy + 3, vw - 6, 18);
+    ctx.textAlign = 'left'; ctx.fillStyle = '#e6e2d3'; ctx.font = 'bold 11px monospace'; ctx.fillText('arcana_manager.exe', vx + 9, vy + 16);
+    ctx.fillStyle = '#9e9fa6'; ctx.fillRect(vx + vw - 20, vy + 6, 14, 12); bisel(vx + vw - 20, vy + 6, 14, 12, false);
+    ctx.fillStyle = '#141418'; ctx.font = 'bold 9px monospace'; ctx.fillText('x', vx + vw - 16, vy + 15);
+    const cy = 78, pulso = 1 + Math.sin(t * 2) * .04;
     ctx.save(); ctx.translate(w / 2, cy); ctx.scale(pulso, pulso);
-    ctx.fillStyle = '#7fe3ff'; ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(22, 0); ctx.lineTo(0, 34); ctx.lineTo(-22, 0); ctx.fill();
-    ctx.fillStyle = '#0a2a4a'; ctx.beginPath(); ctx.moveTo(0, -18); ctx.lineTo(11, 0); ctx.lineTo(0, 18); ctx.lineTo(-11, 0); ctx.fill();
+    ctx.fillStyle = '#2c4a8c'; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(15, 0); ctx.lineTo(0, 22); ctx.lineTo(-15, 0); ctx.fill();
+    ctx.fillStyle = '#9fd8ff'; ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7, 0); ctx.lineTo(0, 10); ctx.lineTo(-7, 0); ctx.fill();
     ctx.restore();
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#f2b65a'; ctx.font = 'bold 30px monospace'; ctx.fillText('ARCANA', w / 2, 158);
-    ctx.fillStyle = '#e9e4d2'; ctx.font = '15px monospace'; ctx.fillText('M A N A G E R', w / 2, 180);
+    ctx.fillStyle = '#13286e'; ctx.font = 'bold 28px monospace'; ctx.fillText('ARCANA', w / 2, 132);
+    ctx.fillStyle = '#2a2a30'; ctx.font = '13px monospace'; ctx.fillText('M A N A G E R', w / 2, 152);
+    // franja de terminal (negra con letras verdes) para el estado
+    ctx.fillStyle = '#000'; ctx.fillRect(vx + 14, 166, vw - 28, 38); bisel(vx + 14, 166, vw - 28, 38, true);
     ctx.font = '13px monospace';
-    if (modo === 'espera') { if (Math.floor(t * 1.6) % 2 === 0) { ctx.fillStyle = '#8dffb4'; ctx.fillText('> haz clic para entrar_', w / 2, 214); } }
-    else if (modo === 'cargando') { const n = Math.max(0, Math.min(20, Math.floor((t - inicioCarga) * 14))); ctx.fillStyle = '#8dffb4'; ctx.fillText('cargando ' + '█'.repeat(n).padEnd(20, '░'), w / 2, 214); }
-    else if (modo === 'cerrado') { ctx.fillStyle = '#7fa39a'; ctx.fillText('sesión cerrada · hasta pronto', w / 2, 214); }
-    for (let y = 0; y < h; y += 3) { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0, y, w, 1); }
+    if (modo === 'espera') { if (Math.floor(t * 1.6) % 2 === 0) { ctx.fillStyle = '#7dff8a'; ctx.fillText('> haz clic para entrar_', w / 2, 190); } }
+    else if (modo === 'cargando') { const n = Math.max(0, Math.min(18, Math.floor((t - inicioCarga) * 14))); ctx.fillStyle = '#7dff8a'; ctx.fillText('cargando ' + '█'.repeat(n).padEnd(18, '░'), w / 2, 190); }
+    else if (modo === 'cerrado') { ctx.fillStyle = '#9fd8ff'; ctx.fillText('sesión cerrada · hasta pronto', w / 2, 190); }
+    for (let y = 0; y < h; y += 3) { ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.fillRect(0, y, w, 1); }
     texPantalla.needsUpdate = true;
   }
 
