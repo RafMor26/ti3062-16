@@ -1,11 +1,16 @@
 // Arcana Manager · pantalla de entrada en 3D.
 // Un rincón de la habitación a oscuras con el PC encendido; solo el PC se puede clickear.
-// Al hacerle clic, la cámara se acerca al monitor y aparece la app (la escena solo dibuja: no maneja datos).
+// Al hacerle clic, la cámara se acerca al monitor y aparece la app; con "Volver" la cámara se aleja otra vez.
+// La escena solo dibuja: no maneja datos de la liga.
 import * as THREE from './vendor/three.min.js';
 import { crearAtmosfera } from './atmosfera.js';
 const { GLTFLoader } = THREE;
 
-export function iniciarEntrada(contenedor, { alEntrar, saltar = false }) {
+// En esta escena las cosas del escritorio están más cerca del PC que en la habitación del sistema de gestión
+const ACERCAR = { Lampara_: .45, Lapicero_: .17, Papel_3: .12, Calendario_: .2, Taza_: -.04 };
+const DESPL_LAMPARA = new THREE.Vector3(ACERCAR.Lampara_, 0, 0);
+
+export function iniciarEntrada(contenedor, { alEntrar, alSalir, saltar = false }) {
   const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'default' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
@@ -15,22 +20,27 @@ export function iniciarEntrada(contenedor, { alEntrar, saltar = false }) {
   const escena = new THREE.Scene();
   escena.background = new THREE.Color('#0a0918');
   escena.fog = new THREE.Fog('#0c0a1c', 3.2, 8);
-  const camara = new THREE.PerspectiveCamera(52, 16 / 9, .02, 30);
-  const CAM = new THREE.Vector3(-.12, 1.27, .62), MIRA = new THREE.Vector3(-.3, 1.06, -.55);       // sentado frente al escritorio
-  const CAM_CERCA = new THREE.Vector3(-.019, 1.137, .06), MIRA_CERCA = new THREE.Vector3(-.019, 1.137, -.38); // frente al monitor
+  const FOV = 50, FOV_CERCA = 40;
+  const camara = new THREE.PerspectiveCamera(FOV, 16 / 9, .02, 30);
+  const CAM = new THREE.Vector3(-.02, 1.25, .64), MIRA = new THREE.Vector3(-.03, 1.03, -.5);          // centrada en el PC
+  const CAM_CERCA = new THREE.Vector3(-.019, 1.137, .08), MIRA_CERCA = new THREE.Vector3(-.019, 1.137, -.38); // frente al monitor
   camara.position.copy(CAM); camara.lookAt(MIRA);
 
-  // ---------- pantalla del PC: se dibuja en un lienzo ----------
-  const lienzo = document.createElement('canvas'); lienzo.width = 320; lienzo.height = 240;
-  const ctx = lienzo.getContext('2d');
-  const texPantalla = new THREE.CanvasTexture(lienzo); texPantalla.colorSpace = THREE.SRGBColorSpace;
-  let modo = 'espera';
+  const lienzoTex = (w, h, dibujar) => {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const ctx = c.getContext('2d'); dibujar?.(ctx, w, h);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.ctx = ctx;
+    return t;
+  };
+
+  // ---------- pantalla del PC ----------
+  const texPantalla = lienzoTex(320, 240);
+  let modo = 'espera', inicioCarga = 0;
   function dibujarPantalla(t) {
-    const w = 320, h = 240;
+    const ctx = texPantalla.ctx, w = 320, h = 240;
     ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, w, h);
     const g = ctx.createRadialGradient(w / 2, h / 2, 20, w / 2, h / 2, 220); g.addColorStop(0, 'rgba(40,70,130,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    // rombo de Arcana
     const cy = 92, pulso = 1 + Math.sin(t * 2) * .04;
     ctx.save(); ctx.translate(w / 2, cy); ctx.scale(pulso, pulso);
     ctx.fillStyle = '#7fe3ff'; ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(22, 0); ctx.lineTo(0, 34); ctx.lineTo(-22, 0); ctx.fill();
@@ -41,20 +51,50 @@ export function iniciarEntrada(contenedor, { alEntrar, saltar = false }) {
     ctx.fillStyle = '#e9e4d2'; ctx.font = '15px monospace'; ctx.fillText('M A N A G E R', w / 2, 180);
     ctx.font = '13px monospace';
     if (modo === 'espera') { if (Math.floor(t * 1.6) % 2 === 0) { ctx.fillStyle = '#8dffb4'; ctx.fillText('> haz clic para entrar_', w / 2, 214); } }
-    else { const n = Math.min(20, Math.floor((t - inicioZoom) * 14)); ctx.fillStyle = '#8dffb4'; ctx.fillText('cargando ' + '█'.repeat(n).padEnd(20, '░'), w / 2, 214); }
-    for (let y = 0; y < h; y += 3) { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0, y, w, 1); } // líneas de barrido
+    else if (modo === 'cargando') { const n = Math.max(0, Math.min(20, Math.floor((t - inicioCarga) * 14))); ctx.fillStyle = '#8dffb4'; ctx.fillText('cargando ' + '█'.repeat(n).padEnd(20, '░'), w / 2, 214); }
+    else { ctx.fillStyle = '#7fa39a'; ctx.fillText('hasta pronto', w / 2, 214); }
+    for (let y = 0; y < h; y += 3) { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(0, y, w, 1); }
     texPantalla.needsUpdate = true;
   }
 
-  // Póster de Arcana en la pared (mismo diseño que en la habitación del sistema de gestión)
-  const lienzoP = document.createElement('canvas'); lienzoP.width = 192; lienzoP.height = 256;
-  const cp = lienzoP.getContext('2d');
-  { const w = 192, h = 256, g = cp.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a1a4a'); g.addColorStop(.6, '#8a3a5a'); g.addColorStop(1, '#f08a4a');
+  // ---------- póster de Arcana ----------
+  const texPoster = lienzoTex(192, 256, (cp, w, h) => {
+    const g = cp.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#2a1a4a'); g.addColorStop(.6, '#8a3a5a'); g.addColorStop(1, '#f08a4a');
     cp.fillStyle = g; cp.fillRect(0, 0, w, h); cp.fillStyle = '#1a1030'; for (let x = 0; x < w; x += 24) cp.fillRect(x, h - 56 - (x * 7 % 36), 16, 80);
     cp.fillStyle = '#7fe3ff'; cp.beginPath(); cp.moveTo(96, 88); cp.lineTo(120, 136); cp.lineTo(96, 184); cp.lineTo(72, 136); cp.fill();
     cp.fillStyle = '#ffd27a'; cp.font = 'bold 32px monospace'; cp.textAlign = 'center'; cp.fillText('ARCANA', 96, 48);
-    cp.font = '20px monospace'; cp.fillStyle = '#fff'; cp.fillText('MANAGER', 96, 232); }
-  const texPoster = new THREE.CanvasTexture(lienzoP); texPoster.colorSpace = THREE.SRGBColorSpace; texPoster.flipY = false; // UV del modelo (glTF)
+    cp.font = '20px monospace'; cp.fillStyle = '#fff'; cp.fillText('MANAGER', 96, 232);
+  });
+
+  // ---------- calendario propio de la liga (distinto al de la habitación) ----------
+  const texCalFoto = lienzoTex(256, 170, (c, w, h) => {
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0d1b3a'); g.addColorStop(1, '#3a2152'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#e9e4d2'; for (let i = 0; i < 40; i++) c.fillRect((i * 73) % w, (i * 37) % 90, 2, 2);                      // estrellas
+    c.fillStyle = '#f7e7b0'; c.beginPath(); c.arc(200, 40, 18, 0, 7); c.fill(); c.fillStyle = '#0d1b3a'; c.beginPath(); c.arc(208, 34, 16, 0, 7); c.fill(); // luna
+    c.fillStyle = '#1a1030'; c.beginPath(); c.moveTo(0, h); c.lineTo(0, 120); c.lineTo(50, 86); c.lineTo(95, 118); c.lineTo(140, 72); c.lineTo(190, 112); c.lineTo(256, 90); c.lineTo(256, h); c.fill(); // montañas
+    c.fillStyle = '#ff7a4a'; c.beginPath(); c.moveTo(70, 52); c.lineTo(104, 40); c.lineTo(126, 48); c.lineTo(104, 54); c.lineTo(92, 70); c.lineTo(86, 56); c.fill(); // draco en vuelo
+    c.fillStyle = '#7fe3ff'; c.font = 'bold 20px monospace'; c.textAlign = 'center'; c.fillText('DRACOS', 128, 152);
+  });
+  const texCalHoja = lienzoTex(256, 272, (c, w, h) => {
+    c.fillStyle = '#f3efe2'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#1f5a7a'; c.fillRect(0, 0, w, 44);
+    c.fillStyle = '#fff'; c.font = 'bold 20px monospace'; c.textAlign = 'left'; c.fillText('DICIEMBRE', 12, 29);
+    c.fillStyle = '#ffd27a'; c.font = 'bold 15px monospace'; c.textAlign = 'right'; c.fillText('2026', w - 12, 28);
+    c.fillStyle = '#1f5a7a'; c.font = 'bold 12px monospace'; c.textAlign = 'center';
+    ['L', 'M', 'M', 'J', 'V', 'S', 'D'].forEach((d, i) => c.fillText(d, 22 + i * 35, 64));
+    c.font = '15px monospace';
+    for (let dia = 1; dia <= 31; dia++) {
+      const pos = dia, col = pos % 7, fila = Math.floor(pos / 7);                 // diciembre de 2026 parte en martes
+      const x = 22 + col * 35, y = 92 + fila * 36;
+      if (col === 5 && dia < 27) {                                                  // jornadas de la liga: los sábados
+        c.fillStyle = '#7fe3ff'; c.beginPath(); c.moveTo(x, y - 19); c.lineTo(x + 14, y - 5); c.lineTo(x, y + 9); c.lineTo(x - 14, y - 5); c.fill();
+        c.fillStyle = '#0a2a4a';
+      } else c.fillStyle = col === 6 ? '#b8322a' : '#2a2a30';
+      c.fillText(String(dia), x, y);
+    }
+    c.fillStyle = '#1f5a7a'; c.font = '11px monospace'; c.textAlign = 'left'; c.fillText('◆ jornada de la liga', 10, h - 10);
+  });
+  [texPoster, texCalFoto, texCalHoja].forEach(t => { t.flipY = false; }); // UV del modelo (glTF)
 
   // ---------- luces ----------
   const cielo = new THREE.HemisphereLight('#4a5299', '#1c1226', .55); escena.add(cielo);
@@ -66,25 +106,30 @@ export function iniciarEntrada(contenedor, { alEntrar, saltar = false }) {
   let atm = null;
   try {
     const q = parseFloat(new URLSearchParams(location.search).get('calidad'));
-    atm = crearAtmosfera(renderer, escena, camara, { calidad: q > 0 ? Math.min(q, 1.5) : .85 });
+    atm = crearAtmosfera(renderer, escena, camara, { calidad: q > 0 ? Math.min(q, 1.5) : .85, desplazarLampara: DESPL_LAMPARA });
   } catch (e) {
     console.warn('Atmósfera desactivada:', e);
-    const lamp = new THREE.PointLight('#ffb36a', 1.1, 2.4, 1.8); lamp.position.set(-1.04, 1.04, -.585); escena.add(lamp);
+    const lamp = new THREE.PointLight('#ffb36a', 1.1, 2.4, 1.8); lamp.position.set(-1.04, 1.04, -.585).add(DESPL_LAMPARA); escena.add(lamp);
   }
 
   // ---------- modelo ----------
   const brillo = /^(Escritorio_cubierta|Escritorio_ala|Ventana_marco|Ventana_herraje|Lampara_cuerpo|Taza_ceramica|Taza_cafe|mod_notebook)/;
   let pc = null;
   new GLTFLoader().load('modelos/escena.glb', gltf => {
+    gltf.scene.children.forEach(o => {                       // acerca al PC las cosas del escritorio
+      for (const [pref, dx] of Object.entries(ACERCAR)) if (o.name.startsWith(pref)) o.position.x += dx;
+    });
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
-      if (/^A_papeles/.test(o.name)) { o.visible = false; return; } // sin el frasco encima parecen un bloque
+      if (/^A_papeles/.test(o.name)) { o.visible = false; return; }
       const v = o.material, mapa = v.map || v.emissiveMap;
       if (mapa) mapa.anisotropy = 4;
       if (/^Lampara_ampolleta/.test(o.name)) { o.material = new THREE.MeshBasicMaterial({ color: '#ffe7b8' }); return; }
       if (/^Ventana_vidrio/.test(o.name)) { o.material = new THREE.MeshPhongMaterial({ map: v.map, transparent: true, depthWrite: false, side: THREE.DoubleSide, shininess: 90, specular: '#6a7090' }); o.renderOrder = 1; return; }
       if (/pantalla_notebook/.test(o.name)) { o.material = new THREE.MeshBasicMaterial({ map: texPantalla }); return; }
       if (/^Cartel_lamina/.test(o.name)) { o.material = new THREE.MeshLambertMaterial({ map: texPoster }); return; }
+      if (v.name === 'calendario_foto') { o.material = new THREE.MeshLambertMaterial({ map: texCalFoto }); return; }
+      if (v.name === 'calendario_hoja') { o.material = new THREE.MeshLambertMaterial({ map: texCalHoja }); return; }
       if (/^(Ventana_cielo|cielo)/.test(o.name) || /cielo/.test(v.name)) { o.material = new THREE.MeshBasicMaterial({ map: mapa, fog: false }); return; }
       const base = { map: v.map || null, color: v.map ? '#ffffff' : v.color, alphaTest: v.alphaTest || (v.transparent ? .5 : 0), side: v.side };
       o.material = brillo.test(o.name) ? new THREE.MeshPhongMaterial({ ...base, shininess: 24, specular: '#2a2630' }) : new THREE.MeshLambertMaterial(base);
@@ -98,65 +143,89 @@ export function iniciarEntrada(contenedor, { alEntrar, saltar = false }) {
     if (saltar) entrar(true);
   }, undefined, e => { console.error('No se pudo cargar la escena', e); alEntrar(); });
 
-  // ---------- interacción: solo el PC ----------
+  // ---------- estados: fuera → entrando → dentro → saliendo → fuera ----------
+  let estado = 'fuera', t0 = 0;
   const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2(9, 9);
-  let sobrePC = false, entrando = false, inicioZoom = 0, t0 = 0;
+  let sobrePC = false;
   const sobre = ev => {
     const r = renderer.domElement.getBoundingClientRect();
     puntero.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1);
   };
+  function resaltar(si) {
+    if (si === sobrePC) return;
+    sobrePC = si; renderer.domElement.style.cursor = si ? 'pointer' : 'default';
+    contenedor.classList.toggle('sobre-pc', si);
+    pc?.traverse(o => { if (o.isMesh && o.material.emissive && o.userData.emisivo) { o.material.emissive.copy(o.userData.emisivo); if (si) o.material.emissive.add(new THREE.Color(.06, .07, .09)); } });
+  }
   function apuntar() {
-    if (!pc || entrando) return;
+    if (!pc || estado !== 'fuera') return;
     rayo.setFromCamera(puntero, camara);
-    const si = rayo.intersectObject(pc, true).length > 0;
-    if (si !== sobrePC) {
-      sobrePC = si; renderer.domElement.style.cursor = si ? 'pointer' : 'default';
-      contenedor.classList.toggle('sobre-pc', si);
-      pc.traverse(o => { if (o.isMesh && o.material.emissive && o.userData.emisivo) { o.material.emissive.copy(o.userData.emisivo); if (si) o.material.emissive.add(new THREE.Color(.06, .07, .09)); } });
-    }
+    resaltar(rayo.intersectObject(pc, true).length > 0);
   }
   renderer.domElement.addEventListener('pointermove', sobre);
   renderer.domElement.addEventListener('pointerleave', () => puntero.set(9, 9));
   renderer.domElement.addEventListener('click', ev => { sobre(ev); apuntar(); if (sobrePC) entrar(); });
-  function entrar(inmediato = false) {
-    if (entrando) return;
-    entrando = true; modo = 'cargando'; inicioZoom = performance.now() / 1000;
-    renderer.domElement.style.cursor = 'default';
-    if (inmediato || reducido) { camara.position.copy(CAM_CERCA); camara.lookAt(MIRA_CERCA); fin(); return; }
-    t0 = performance.now();
-  }
-  let terminado = false;
-  function fin() { if (terminado) return; terminado = true; contenedor.classList.add('dentro'); alEntrar(); }
 
-  // ---------- bucle ----------
+  function entrar(inmediato = false) {
+    if (estado !== 'fuera') return;
+    resaltar(false);
+    estado = 'entrando'; modo = 'cargando'; inicioCarga = performance.now() / 1000; t0 = performance.now();
+    contenedor.classList.add('moviendo');
+    if (inmediato || reducido) { ponerCamara(1); llegarDentro(); dibujarUnaVez(); return; }
+    arrancar();
+  }
+  function llegarDentro() { estado = 'dentro'; contenedor.classList.add('dentro'); alEntrar(); }
+  function salir() {
+    if (estado !== 'dentro') return;
+    estado = 'saliendo'; modo = 'cerrado'; t0 = performance.now();
+    contenedor.classList.add('moviendo');
+    contenedor.classList.remove('dentro'); alSalir?.();
+    if (reducido) { ponerCamara(0); llegarFuera(); }
+    arrancar();
+  }
+  function llegarFuera() { estado = 'fuera'; contenedor.classList.remove('moviendo'); setTimeout(() => { if (estado === 'fuera') modo = 'espera'; }, 1500); }
+
+  // ---------- cámara y bucle ----------
   const raton = new THREE.Vector2();
   addEventListener('pointermove', e => raton.set(e.clientX / innerWidth - .5, e.clientY / innerHeight - .5));
   function tamano() {
     const w = contenedor.clientWidth || innerWidth, h = contenedor.clientHeight || innerHeight;
     renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix();
     atm?.tamano(renderer.domElement.width, renderer.domElement.height);
+    if (estado === 'dentro') dibujarUnaVez();
   }
-  addEventListener('resize', tamano); tamano();
+  addEventListener('resize', tamano);
   const mira = new THREE.Vector3(), suave = e => e < .5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2;
-  let ultimo = performance.now(), cuadros = 0;
+  function ponerCamara(e) {   // e: 0 = sentado frente al escritorio, 1 = pegado al monitor
+    camara.position.lerpVectors(CAM, CAM_CERCA, e); mira.lerpVectors(MIRA, MIRA_CERCA, e); camara.lookAt(mira);
+    camara.fov = FOV + (FOV_CERCA - FOV) * e; camara.updateProjectionMatrix();
+  }
+  let ultimo = performance.now(), cuadros = 0, corriendo = false;
+  function dibujar(t, dt) {
+    luzPantalla.intensity = 1.55 + (reducido ? 0 : Math.sin(t * 9) * .05);
+    if (++cuadros % 3 === 0 || estado !== 'fuera') dibujarPantalla(t);
+    if (atm) atm.dibujar(t, reducido, dt); else renderer.render(escena, camara);
+  }
+  function dibujarUnaVez() { const t = performance.now() / 1000; dibujar(t, .016); }
   function cuadro(ahora) {
     const dt = Math.min(.05, (ahora - ultimo) / 1000); ultimo = ahora; const t = ahora / 1000;
-    if (entrando && t0) {
-      const p = Math.min(1, (ahora - t0) / 1700), e = suave(p);
-      camara.position.lerpVectors(CAM, CAM_CERCA, e); mira.lerpVectors(MIRA, MIRA_CERCA, e); camara.lookAt(mira);
-      camara.fov = 52 - 12 * e; camara.updateProjectionMatrix();
-      if (p >= 1) fin();
-    } else if (!entrando) {
+    if (estado === 'entrando') {
+      const p = Math.min(1, (ahora - t0) / 1700); ponerCamara(suave(p));
+      if (p >= 1) llegarDentro();
+    } else if (estado === 'saliendo') {
+      const p = Math.min(1, (ahora - t0) / 1500); ponerCamara(1 - suave(p));
+      if (p >= 1) llegarFuera();
+    } else if (estado === 'fuera') {
       camara.position.set(CAM.x + raton.x * .05, CAM.y - raton.y * .025 + (reducido ? 0 : Math.sin(t * .6) * .004), CAM.z);
       mira.set(MIRA.x + raton.x * .12, MIRA.y - raton.y * .06, MIRA.z); camara.lookAt(mira);
+      if (camara.fov !== FOV) { camara.fov = FOV; camara.updateProjectionMatrix(); }
+      apuntar();
     }
-    luzPantalla.intensity = 1.55 + (reducido ? 0 : Math.sin(t * 9) * .05);
-    if (++cuadros % 3 === 0) dibujarPantalla(t);
-    apuntar();
-    if (atm) atm.dibujar(t, reducido, dt); else renderer.render(escena, camara);
-    if (!terminado) requestAnimationFrame(cuadro);   // una vez dentro, la escena se queda quieta detrás de la app
+    dibujar(t, dt);
+    if (estado === 'dentro') { corriendo = false; return; }  // dentro, la escena queda quieta detrás de la app
+    requestAnimationFrame(cuadro);
   }
-  dibujarPantalla(0);
-  requestAnimationFrame(cuadro);
-  return { entrar: () => entrar() };
+  function arrancar() { if (corriendo) return; corriendo = true; ultimo = performance.now(); requestAnimationFrame(cuadro); }
+  tamano(); dibujarPantalla(0); arrancar();
+  return { entrar: () => entrar(), salir };
 }

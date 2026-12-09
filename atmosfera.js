@@ -59,6 +59,9 @@ const LUCES_GLSL = `
 
 export function crearAtmosfera(renderer, escena, camara, opciones = {}) {
   const calidad = opciones.calidad ?? 1;            // 1 = normal, .6 = equipos modestos
+  // opciones.desplazarLampara (Vector3): mueve la lámpara y su rebote si la escena la tiene en otro lugar
+  const despl = opciones.desplazarLampara || new THREE.Vector3();
+  const LAMP = { pos: LAMPARA.pos.clone().add(despl), eje: LAMPARA.eje };
   let nivel = calidad;                               // se ajusta solo si el equipo no alcanza 60 cuadros por segundo
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -75,13 +78,13 @@ export function crearAtmosfera(renderer, escena, camara, opciones = {}) {
 
   // lámpara: foco cálido con sombras + una luz puntual muy suave para el rebote en la pared
   const lampara = new THREE.SpotLight('#ffb067', 5.2, 3.4, .86, .55, 1.6);
-  lampara.position.copy(LAMPARA.pos); lampara.target.position.copy(LAMPARA.pos).add(LAMPARA.eje);
+  lampara.position.copy(LAMP.pos); lampara.target.position.copy(LAMP.pos).add(LAMP.eje);
   lampara.castShadow = true; lampara.shadow.mapSize.set(1024, 1024);
   lampara.shadow.camera.near = .03; lampara.shadow.camera.far = 3.4; lampara.shadow.bias = -.0006; lampara.shadow.normalBias = .015; lampara.shadow.radius = 4;
   escena.add(lampara, lampara.target);
   // el rebote nace del charco de luz sobre el escritorio y sube: va por encima de la impresora (si quedara a ras del
   // escritorio, como no proyecta sombra, iluminaría por debajo de los objetos)
-  const rebote = new THREE.PointLight('#ff9a52', .3, 1.6, 2); rebote.position.set(-.86, 1.18, -.42); escena.add(rebote);
+  const rebote = new THREE.PointLight('#ff9a52', .3, 1.6, 2); rebote.position.set(-.86, 1.18, -.42).add(despl); escena.add(rebote);
 
   // focos de un auto que pasa: cada cierto rato la ventana (con sus travesaños) se proyecta y recorre la pared izquierda
   const faros = new THREE.SpotLight('#ffe3b5', 0, 14, .38, .55, 1);
@@ -98,7 +101,7 @@ export function crearAtmosfera(renderer, escena, camara, opciones = {}) {
   const camLuna = new THREE.OrthographicCamera(-2.4, 2.4, 2.4, -2.4, .5, 14);
   camLuna.position.copy(luna.position); camLuna.lookAt(OBJ_LUNA); camLuna.updateMatrixWorld(); camLuna.updateProjectionMatrix();
   const camLamp = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(.86) * 2 + 6, 1, .03, 3.4);
-  camLamp.position.copy(LAMPARA.pos); camLamp.lookAt(LAMPARA.pos.clone().add(LAMPARA.eje)); camLamp.updateMatrixWorld(); camLamp.updateProjectionMatrix();
+  camLamp.position.copy(LAMP.pos); camLamp.lookAt(LAMP.pos.clone().add(LAMP.eje)); camLamp.updateMatrixWorld(); camLamp.updateProjectionMatrix();
   const matLuna = new THREE.Matrix4().multiplyMatrices(camLuna.projectionMatrix, camLuna.matrixWorldInverse);
   const matLamp = new THREE.Matrix4().multiplyMatrices(camLamp.projectionMatrix, camLamp.matrixWorldInverse);
   const soloProfundidad = new THREE.MeshBasicMaterial({ colorWrite: false });
@@ -137,7 +140,7 @@ export function crearAtmosfera(renderer, escena, camara, opciones = {}) {
   geoM.setAttribute('position', new THREE.BufferAttribute(posM, 3)); geoM.setAttribute('semilla', new THREE.BufferAttribute(semM, 1));
   const uComunes = {
     mapaLuna: { value: mapaLuna.depthTexture }, matLuna: { value: matLuna }, mapaLamp: { value: mapaLamp.depthTexture }, matLamp: { value: matLamp },
-    lampPos: { value: LAMPARA.pos }, lampEje: { value: LAMPARA.eje }, lampCosExt: { value: Math.cos(.86) }, lampCosInt: { value: Math.cos(.86 * .45) },
+    lampPos: { value: LAMP.pos }, lampEje: { value: LAMP.eje }, lampCosExt: { value: Math.cos(.86) }, lampCosInt: { value: Math.cos(.86 * .45) },
     tiempo: { value: 0 }
   };
   const matM = new THREE.ShaderMaterial({
