@@ -204,3 +204,5 @@ canvas#mapa { width: 100%; max-width: 560px; display: block; margin: 12px 0 14px
 .arena-botones button { min-width: 34px; }
 .arena-cartel { position: absolute; left: 50%; bottom: 18%; transform: translateX(-50%); margin: 0; background: var(--cara); color: #000; padding: 10px 18px; font-size: 16px; border: 2px solid; border-color: var(--alto); box-shadow: 4px 4px 0 rgba(0,0,0,.5); }
 .arena-cartel .azul { color: #1b45b5; } .arena-cartel .rojo { color: #b51b1b; }
+.arena-cargando { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; color: #cfe; font: 13px Tahoma, sans-serif; }
+#arena3d:has(.arena-cargando) { min-height: 320px; }

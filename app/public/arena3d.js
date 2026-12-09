@@ -22,15 +22,35 @@ async function iniciar(caja) {
   const lienzo = document.createElement('canvas'); lienzo.className = 'arena-lienzo';
   const hud = document.createElement('div'); hud.className = 'arena-hud';
   caja.append(lienzo, hud);
+  const aviso = document.createElement('p'); aviso.className = 'arena-cargando'; aviso.textContent = 'Cargando el Valle de Arcana…'; caja.append(aviso);
   const render = new THREE.WebGLRenderer({ canvas: lienzo, antialias: true });
   render.setPixelRatio(Math.min(2, devicePixelRatio)); render.outputColorSpace = THREE.SRGBColorSpace;
-  const escena = new THREE.Scene(); escena.background = new THREE.Color('#0b1a12'); escena.fog = new THREE.Fog('#0b1a12', 150, 260);
-  const camara = new THREE.PerspectiveCamera(38, 16 / 9, 1, 400);
-  escena.add(new THREE.HemisphereLight('#dfefff', '#3a4a2a', 1.6));
-  const sol = new THREE.DirectionalLight('#fff2d6', 1.8); sol.position.set(-40, 80, 30); escena.add(sol);
+  render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFShadowMap;
+  const escena = new THREE.Scene(); escena.background = new THREE.Color('#161c19'); escena.fog = new THREE.Fog('#161c19', 190, 330);
+  const camara = new THREE.PerspectiveCamera(38, 16 / 9, 1, 500);
+  escena.add(new THREE.HemisphereLight('#d8e6ff', '#2f3a26', 1.15));
+  const sol = new THREE.DirectionalLight('#ffe9c7', 2.6); sol.position.set(-45, 82, -35);   // misma dirección que la luz horneada
+  sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0008; sol.shadow.normalBias = 0.04;
+  Object.assign(sol.shadow.camera, { left: -72, right: 72, top: 72, bottom: -72, near: 10, far: 220 }); sol.shadow.camera.updateProjectionMatrix();
+  escena.add(sol);
 
-  const gltf = await new GLTFLoader().loadAsync('modelos/arena.glb');
-  const mundo = gltf.scene; escena.add(mundo);
+  // alturas del terreno (257x257, metros) para apoyar personajes y súbditos en el suelo
+  const [gltf, bin] = await Promise.all([new GLTFLoader().loadAsync('modelos/arena.glb'), fetch('modelos/arena-altura.bin').then(r => r.arrayBuffer())]);
+  const ALT = new Uint16Array(bin), NA = 257, LA = 64;
+  const altura = (x3, z3) => {   // three (x, z) → Blender (x, -z)
+    const fx = Math.min(NA - 1.001, Math.max(0, (x3 + LA) / (2 * LA) * (NA - 1))), fy = Math.min(NA - 1.001, Math.max(0, (-z3 + LA) / (2 * LA) * (NA - 1)));
+    const i = Math.floor(fx), j = Math.floor(fy), tx = fx - i, ty = fy - j, h = (a, b) => ALT[b * NA + a] / 1000 - 3;
+    return h(i, j) * (1 - tx) * (1 - ty) + h(i + 1, j) * tx * (1 - ty) + h(i, j + 1) * (1 - tx) * ty + h(i + 1, j + 1) * tx * ty;
+  };
+  const suelo = (x3, z3) => Math.max(altura(x3, z3), -0.5);
+  const mundo = gltf.scene; escena.add(mundo); aviso.remove();
+  const aniso = render.capabilities.getMaxAnisotropy();
+  mundo.traverse(o => { if (!o.isMesh) return;
+    o.castShadow = o.name !== 'agua' && !o.name.startsWith('llamas'); o.receiveShadow = true;
+    for (const k of ['map', 'normalMap']) if (o.material[k]) o.material[k].anisotropy = aniso; });
+  const agua = mundo.getObjectByName('agua');
+  if (agua) { Object.assign(agua.material, { transparent: true, depthWrite: false, opacity: 0.74, roughness: 0.12 }); agua.material.color.set('#8fb4bd'); }
+  const llamas = mundo.getObjectByName('llamas');
   const obj = n => mundo.getObjectByName(n);
   const plantillas = {};
   for (const c of ['tanque', 'luchador', 'asesino', 'mago', 'tirador', 'soporte']) { const o = obj('pj_' + c); plantillas[c] = o; o.visible = false; }
@@ -124,7 +144,7 @@ async function iniciar(caja) {
   let proxOleada = 1;
   function oleada() {
     for (const l of ['azul', 'rojo']) for (const k of ['sup', 'mid', 'inf']) for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(geoSub, matSub[l]); mundo.add(m);
+      const m = new THREE.Mesh(geoSub, matSub[l]); m.castShadow = true; mundo.add(m);
       subditos.push({ m, l, k, f: l === 'azul' ? 0.04 - i * 0.012 : 0.96 + i * 0.012, vida: 0 });
     }
   }
@@ -197,14 +217,16 @@ async function iniciar(caja) {
     if (enDraco && t > enDraco.hasta) enDraco = null;
     // personajes
     for (const p of pjs) {
-      if (!p.vivo) { p.cae = Math.min(1, p.cae + dt * 3); p.malla.rotation.x = -p.cae * Math.PI / 2; }
+      if (!p.vivo) { p.cae = Math.min(1, p.cae + dt * 3); p.malla.rotation.x = -p.cae * Math.PI / 2; p.malla.position.y = suelo(p.pos.x, p.pos.z); }
       else {
         const meta = objetivo(p); tmp.copy(meta).sub(p.pos); const dist = tmp.length();
         if (dist > 0.3) { p.pos.add(tmp.setLength(Math.min(dist, dt * 16))); p.malla.rotation.y = Math.atan2(meta.x - p.pos.x, meta.z - p.pos.z); }
-        p.malla.position.y = Math.abs(Math.sin(ahora / 120 + p.i)) * (dist > 0.5 ? 0.5 : 0.05);
+        p.malla.position.y = suelo(p.pos.x, p.pos.z) + Math.abs(Math.sin(ahora / 120 + p.i)) * (dist > 0.5 ? 0.5 : 0.05);
       }
       p.malla.position.x = p.pos.x; p.malla.position.z = p.pos.z;
     }
+    if (agua?.material.map) { agua.material.map.offset.x = ahora / 90000; agua.material.map.offset.y = ahora / 140000; }
+    if (llamas) { llamas.scale.y = 1 + Math.sin(ahora / 90) * 0.08 + Math.sin(ahora / 37) * 0.05; }
     // draco: gira en su foso
     if (draco.visible) draco.rotation.y += dt * 1.5;
     if (coloso) coloso.position.y = Math.sin(ahora / 700) * 0.15;
@@ -216,7 +238,8 @@ async function iniciar(caja) {
       const s = subditos[i], meta = frente[s.k]; s.f += (s.l === 'azul' ? 1 : -1) * dt * 0.05;
       const llego = s.l === 'azul' ? s.f >= meta - 0.01 : s.f <= meta + 0.01;
       if (llego) { s.f = s.l === 'azul' ? meta - 0.01 : meta + 0.01; s.vida += dt; }
-      s.m.position.copy(enLinea(s.k, s.f)).add(new THREE.Vector3(0, 0.45, (s.l === 'azul' ? 1 : -1) * 0.8));
+      s.m.position.copy(enLinea(s.k, s.f)).add(new THREE.Vector3(0, 0, (s.l === 'azul' ? 1 : -1) * 0.8));
+      s.m.position.y = suelo(s.m.position.x, s.m.position.z) + 0.45;
       if (s.vida > 2.2 || t > FIN) { mundo.remove(s.m); subditos.splice(i, 1); }
     }
     // chispas
@@ -227,8 +250,8 @@ async function iniciar(caja) {
     if (t >= DUR && !terminado) { terminado = true; nucleo.visible = false; explotar(nucleo.position, COLOR[perdedor], 40); final(); }
     // cámara: vista general que se acerca al núcleo rival al final
     const cerca = Math.max(0, Math.min(1, (t - FIN) / 6));
-    const foco = new THREE.Vector3(0, 0, 4).lerp(obj('nucleo_' + perdedor).position, cerca);
-    camara.position.set(foco.x + Math.sin(t * 0.05) * 4, 132 - cerca * 75, foco.z + 74 - cerca * 36); camara.lookAt(foco);
+    const foco = new THREE.Vector3(0, 0, 6).lerp(obj('nucleo_' + perdedor).position, cerca);
+    camara.position.set(foco.x + Math.sin(t * 0.05) * 4, 128 - cerca * 72, foco.z + 80 - cerca * 40); camara.lookAt(foco);
     // HUD
     $('.arena-marcador .azul').textContent = marcador.azul; $('.arena-marcador .rojo').textContent = marcador.rojo;
     $('.arena-marcador span').textContent = 'min ' + Math.min(minutos, Math.round(t / DUR * minutos));
