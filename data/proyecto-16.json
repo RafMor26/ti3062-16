@@ -1923,6 +1923,16 @@
       "tarea": "T40",
       "control": "SA-11, CA-8, AC-7, IA-5, AC-12",
       "evidencia": ""
+    },
+    {
+      "fecha": "2026-12-09",
+      "configuracion": "Límite de 60 acciones por minuto por IP (respuesta 429) con índice en registro_cambios; scripts para cifrar con TLS la conexión web-16 → bd-16 (bd-tls.sh, web-tls.sh), certificado opcional de Let's Encrypt (certificado.sh) y actualización del servidor en un paso desde Windows (actualizar-servidor.ps1).",
+      "responsable": "Administración",
+      "comando": "app/deploy/actualizar-servidor.bat (instalar.sh en web-16; 03-administracion.sql y bd-tls.sh en bd-16; web-tls.sh en web-16)",
+      "justificacion": "Cerrar los pendientes de la revisión de seguridad: HZ-12 (base sin cifrar), HZ-11 (certificado autofirmado) y la falta de un límite general de solicitudes.",
+      "tarea": "T40",
+      "control": "SC-8, SC-13, SC-5, SC-17",
+      "evidencia": ""
     }
   ],
   "pruebas": [
@@ -2078,13 +2088,23 @@
     },
     {
       "id": "P16",
-      "objetivo": "Pruebas automáticas de seguridad de la app: cabeceras y TLS, archivos expuestos, sesión, roles, CSRF, inyección SQL, XSS, lógica de negocio, concurrencia, claves y fuerza bruta",
+      "objetivo": "Pruebas automáticas de seguridad de la app: cabeceras y TLS, archivos expuestos, sesión, roles, CSRF, inyección SQL, XSS, lógica de negocio, concurrencia, claves, fuerza bruta y límite de solicitudes",
       "comando": "bash app/pruebas/reiniciar_bd.sh && python3 app/pruebas/seguridad.py (contra una copia local con Apache y la misma configuración de web-16)",
       "esperado": "Todos los casos aprobados",
-      "obtenido": "93 de 93 casos aprobados después de corregir HZ-13 a HZ-18 (antes: 79 de 83; fallaban HSTS, Permissions-Policy, /server-status y el tiempo de respuesta del inicio de sesión, y la carrera de HZ-15 dejaba la temporada sin jugadores).",
+      "obtenido": "95 de 95 casos aprobados después de corregir HZ-13 a HZ-18 y agregar el límite de 60 acciones por minuto por IP (antes: 79 de 83; fallaban HSTS, Permissions-Policy, /server-status y el tiempo de respuesta del inicio de sesión, y la carrera de HZ-15 dejaba la temporada sin jugadores).",
       "resultado": "Aprobada",
       "evidencia": "",
       "control": "SA-11, CA-8"
+    },
+    {
+      "id": "P17",
+      "objetivo": "La app se conecta a bd-16 solo por TLS y verificando su certificado",
+      "comando": "sudo bash app/deploy/web-tls.sh en web-16 (muestra Ssl_version y Ssl_cipher de la conexión de la app); desde web-16: mariadb -h 10.16.2.10 -u app_16 -p --skip-ssl",
+      "esperado": "Conexión de la app con TLS 1.3; una conexión sin TLS es rechazada",
+      "obtenido": "",
+      "resultado": "Pendiente",
+      "evidencia": "",
+      "control": "SC-8, SC-13"
     }
   ],
   "hallazgos": [
@@ -2174,7 +2194,7 @@
       "tipo": "Riesgo",
       "requerimiento": "RNF-06",
       "control": "SC-8",
-      "correccion": "Usar un dominio propio con un certificado de una autoridad reconocida (por ejemplo Let's Encrypt)."
+      "correccion": "Opcional preparado (app/deploy/certificado.sh): certificado de Let's Encrypt para el nombre <ip-con-guiones>.sslip.io, que resuelve a la IP elástica, con renovación automática; si falla, el sitio sigue con el autofirmado. Alternativa definitiva: dominio propio."
     },
     {
       "id": "HZ-12",
@@ -2182,7 +2202,7 @@
       "tipo": "Riesgo",
       "requerimiento": "RNF-01",
       "control": "SC-8",
-      "correccion": "Habilitar TLS en MariaDB y exigir REQUIRE SSL al usuario app_16."
+      "correccion": "Corrección preparada (app/deploy/bd-tls.sh y web-tls.sh): MariaDB con require_secure_transport y TLS 1.2/1.3, app_16 con REQUIRE SSL y la app verificando el certificado de bd-16 (fijado tras comparar su huella SHA-256). Probado en copia local: conecta con TLS 1.3; sin TLS o con otro certificado, la conexión se rechaza. Se aplica en AWS con app/deploy/actualizar-servidor.ps1 (prueba P17)."
     },
     {
       "id": "HZ-13",
@@ -2290,14 +2310,14 @@
       "id": "R6",
       "descripcion": "El certificado HTTPS es autofirmado: el navegador advierte y el usuario podría acostumbrarse a aceptar advertencias.",
       "impacto": "Bajo",
-      "mejora": "Dominio propio con certificado de una autoridad reconocida (Let's Encrypt).",
+      "mejora": "Certificado de Let's Encrypt con el nombre <ip>.sslip.io (certificado.sh) o, mejor, un dominio propio.",
       "control": "SC-8"
     },
     {
       "id": "R7",
       "descripcion": "La conexión entre web-16 y bd-16 (3306) viaja sin cifrar dentro de la VPC.",
       "impacto": "Bajo",
-      "mejora": "Habilitar TLS en MariaDB y exigir REQUIRE SSL al usuario app_16.",
+      "mejora": "Preparado: TLS obligatorio en MariaDB, REQUIRE SSL para app_16 y verificación del certificado de bd-16 desde la app (bd-tls.sh y web-tls.sh).",
       "control": "SC-8"
     },
     {
