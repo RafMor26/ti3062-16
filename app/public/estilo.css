@@ -87,6 +87,7 @@ small { color: var(--tenue); }
 button { background: var(--oro); color: #1b1300; border: 0; border-radius: 4px; padding: 7px 14px; font: 700 14px var(--pixel); cursor: pointer; box-shadow: 0 3px 0 #a86f1e; }
 button:hover { filter: brightness(1.08); } button:active { transform: translateY(2px); box-shadow: 0 1px 0 #a86f1e; }
 button:disabled { opacity: .35; cursor: not-allowed; }
+button.peligro { background: #c94a5a; color: #fff3f3; box-shadow: 0 3px 0 #7a2a34; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--verde); outline-offset: 2px; }
 .salir button { background: #3a1820; color: #ffb3b3; box-shadow: 0 3px 0 #1d0a0f; }
 input, select { background: #050c12; color: var(--verde); border: 1px solid var(--linea); border-radius: 4px; padding: 8px 10px; font: 15px var(--pixel); caret-color: var(--verde); }

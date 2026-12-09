@@ -10,3 +10,8 @@ if (form && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     setTimeout(() => form.submit(), 650);
   });
 }
+
+// Acciones destructivas (eliminar temporada): piden confirmación antes de enviarse
+for (const f of document.querySelectorAll('form[data-confirmar]')) {
+  f.addEventListener('submit', e => { if (!confirm(f.dataset.confirmar)) e.preventDefault(); });
+}

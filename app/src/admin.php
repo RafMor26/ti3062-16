@@ -22,20 +22,27 @@ function admin(): void
     // --- Temporadas
     $ts = filas("SELECT t.*,
                  (SELECT COUNT(*) FROM partidas p WHERE p.temporada_id = t.id) AS programadas,
+                 (SELECT COUNT(*) FROM fichajes f WHERE f.temporada_id = t.id) AS fichajes,
                  (SELECT COUNT(DISTINCT s.partida_id) FROM estadisticas s JOIN partidas p ON p.id = s.partida_id WHERE p.temporada_id = t.id) AS jugadas,
                  (SELECT e.nombre FROM equipos e WHERE e.temporada_id = t.id AND e.puntos > 0 ORDER BY e.puntos DESC, e.nombre LIMIT 1) AS lider
                  FROM temporadas t ORDER BY t.id DESC");
+    $hayOtra = count($ts) > 1;
     $ft = array_map(fn($x) => [e($x['nombre']), e($x['inicio']) . ' → ' . e($x['termino']), $x['presupuesto_inicial'],
         $x['jugadas'] . ' / ' . $x['programadas'], e($x['lider'] ?? '—'),
-        $x['activa'] ? '<span class="chip ok">activa</span>' : '<span class="chip">cerrada</span>'], $ts);
+        $x['activa'] ? '<span class="chip ok">activa</span>' : '<span class="chip">cerrada</span>',
+        ($hayOtra && !$x['programadas'] && !$x['fichajes'])
+            ? '<form method="post" action="?p=eliminar_temporada" class="enlinea" data-confirmar="¿Eliminar la temporada «' . e($x['nombre']) . '»? No se puede deshacer.">'
+              . campo_csrf() . '<input type="hidden" name="id" value="' . $x['id'] . '"><button class="peligro">Eliminar</button></form>'
+            : '<span class="sub" title="Tiene partidas o fichajes: se conserva como historial">historial</span>'], $ts);
     $html = '<section class="tarjeta"><h2>Temporadas</h2>'
         . '<p class="sub">Al crear una temporada nueva, la actual se cierra y los equipos pasan a la nueva con su plantel y su manager, '
-        . 'con el presupuesto reiniciado y 0 puntos. Antes hay que jugar las partidas pendientes.</p>'
-        . tabla_html(['Temporada', 'Fechas', 'Presupuesto', 'Jugadas', 'Líder', 'Estado'], $ft)
+        . 'con el presupuesto reiniciado y 0 puntos. Antes hay que jugar las partidas pendientes. '
+        . 'Solo se puede eliminar una temporada <b>sin partidas ni fichajes</b> (por ejemplo, creada por error): los resultados nunca se borran.</p>'
+        . tabla_html(['Temporada', 'Fechas', 'Presupuesto', 'Jugadas', 'Líder', 'Estado', ''], $ft)
         . '<form method="post" action="?p=temporada" class="fila">' . campo_csrf()
         . '<label>Nombre <input name="nombre" required minlength="3" maxlength="80" placeholder="Temporada 2: ..."></label>'
-        . '<label>Inicio <input type="date" name="inicio" required></label>'
-        . '<label>Término <input type="date" name="termino" required></label>'
+        . '<label>Inicio <input type="date" name="inicio" required min="' . date('Y-m-d') . '"></label>'
+        . '<label>Término <input type="date" name="termino" required min="' . date('Y-m-d', strtotime('+1 day')) . '"></label>'
         . '<label>Presupuesto inicial <input type="number" name="presupuesto" required min="100" max="100000" value="' . (int)$t['presupuesto_inicial'] . '"></label>'
         . '<button>Crear temporada</button></form></section>';
 
@@ -110,6 +117,7 @@ function crear_temporada(): void
     if ($nombre === '' || !$ini || !$fin || $fin <= $ini || $presupuesto === false) {
         rechazar('crear_temporada', 'Datos inválidos: nombre de 3 a 80 caracteres, término posterior al inicio y presupuesto entre 100 y 100000.');
     }
+    if ($ini < new DateTime('today')) rechazar('crear_temporada', 'La fecha de inicio ya pasó: la temporada debe comenzar hoy o después.');
     if (fila('SELECT 1 AS x FROM temporadas WHERE nombre = ?', [$nombre])) rechazar('crear_temporada', 'Ya existe una temporada con ese nombre.');
     $pend = fila('SELECT COUNT(*) AS n FROM partidas p WHERE p.temporada_id = ? AND NOT EXISTS (SELECT 1 FROM estadisticas s WHERE s.partida_id = p.id)', [$t['id']])['n'];
     if ($pend > 0) rechazar('crear_temporada', "Quedan $pend partidas sin jugar en la temporada actual: juégalas antes de cerrarla.");
@@ -133,6 +141,57 @@ function crear_temporada(): void
     }
     registrar('crear_temporada', "Temporada #$nueva \"$nombre\" creada; se cerró \"{$t['nombre']}\"", true);
     aviso("Temporada \"$nombre\" creada y activa.");
+    ir('admin');
+}
+
+/**
+ * Elimina una temporada sin partidas ni fichajes (por ejemplo, creada por error).
+ * La base lo garantiza por su cuenta: partidas, fichajes y estadísticas apuntan a la temporada y a sus equipos
+ * con claves foráneas, así que una temporada con historial no se puede borrar aunque la app lo intentara.
+ * Si era la activa, vuelve a quedar activa la anterior y los jugadores regresan a sus equipos de esa temporada.
+ */
+function eliminar_temporada(): void
+{
+    exigir_rol('organizador', 'eliminar_temporada');
+    exigir_post();
+    $id = entero($_POST['id'] ?? 0);
+    $t = fila('SELECT * FROM temporadas WHERE id = ?', [$id]);
+    if (!$t) rechazar('eliminar_temporada', 'Esa temporada no existe.');
+    $uso = fila('SELECT (SELECT COUNT(*) FROM partidas WHERE temporada_id = ?) AS p, (SELECT COUNT(*) FROM fichajes WHERE temporada_id = ?) AS f', [$id, $id]);
+    if ($uso['p'] || $uso['f']) {
+        rechazar('eliminar_temporada', "«{$t['nombre']}» tiene {$uso['p']} partidas y {$uso['f']} fichajes: se conserva como historial y no se puede eliminar.");
+    }
+    $otra = fila('SELECT * FROM temporadas WHERE id <> ? ORDER BY activa DESC, id DESC LIMIT 1', [$id]);
+    if (!$otra) rechazar('eliminar_temporada', 'La liga necesita al menos una temporada.');
+
+    $pdo = bd();
+    $pdo->beginTransaction();
+    try {
+        if ($t['activa']) {
+            // Los jugadores vuelven al equipo del mismo nombre en la temporada que se reactiva (y su manager, si ese equipo no tenía)
+            foreach (filas('SELECT id, nombre, manager_id FROM equipos WHERE temporada_id = ?', [$id]) as $e) {
+                $dest = fila('SELECT id, manager_id FROM equipos WHERE temporada_id = ? AND nombre = ?', [$otra['id'], $e['nombre']]);
+                if (!$dest) throw new RuntimeException("El equipo {$e['nombre']} no existe en «{$otra['nombre']}»");
+                ejecutar('UPDATE jugadores SET equipo_id = ? WHERE equipo_id = ?', [$dest['id'], $e['id']]);
+                if ($e['manager_id'] && !$dest['manager_id']
+                    && !fila('SELECT 1 AS x FROM equipos WHERE temporada_id = ? AND manager_id = ?', [$otra['id'], $e['manager_id']])) {
+                    ejecutar('UPDATE equipos SET manager_id = ? WHERE id = ?', [$e['manager_id'], $dest['id']]);
+                }
+            }
+            ejecutar('UPDATE temporadas SET activa = (id = ?) WHERE id IN (?, ?)', [$otra['id'], $otra['id'], $id]);
+        } elseif (fila('SELECT 1 AS x FROM jugadores j JOIN equipos e ON e.id = j.equipo_id WHERE e.temporada_id = ? LIMIT 1', [$id])) {
+            throw new RuntimeException('Esa temporada todavía tiene jugadores en sus equipos');
+        }
+        ejecutar('DELETE FROM equipos WHERE temporada_id = ?', [$id]);
+        ejecutar('DELETE FROM temporadas WHERE id = ?', [$id]);
+        $pdo->commit();
+    } catch (Throwable $x) {
+        $pdo->rollBack();
+        if ($x instanceof PDOException) throw $x;   // los errores de la base no se muestran al usuario
+        rechazar('eliminar_temporada', $x->getMessage());
+    }
+    registrar('eliminar_temporada', "Temporada #$id «{$t['nombre']}» eliminada" . ($t['activa'] ? "; vuelve a estar activa «{$otra['nombre']}»" : ''), true);
+    aviso("Temporada «{$t['nombre']}» eliminada." . ($t['activa'] ? " Vuelve a estar activa «{$otra['nombre']}»." : ''));
     ir('admin');
 }
 
