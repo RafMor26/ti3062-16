@@ -5,6 +5,11 @@ set -euo pipefail
 ORIGEN=$(cd "$(dirname "$0")/.." && pwd)
 DESTINO=/var/www/arcana
 
+# Extensiones de PHP que necesita la app
+for m in pdo_mysql mbstring; do
+  php -m | grep -qi "^$m$" || { echo "Falta la extensión PHP $m: sudo apt install -y php-mysql php-mbstring"; exit 1; }
+done
+
 install -d -m 750 -o root -g www-data "$DESTINO"
 rm -rf "$DESTINO/public" "$DESTINO/src"
 cp -r "$ORIGEN/public" "$ORIGEN/src" "$DESTINO/"
