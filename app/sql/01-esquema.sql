@@ -2,6 +2,8 @@
 -- Se ejecuta en bd-16 como administrador:  sudo mariadb < 01-esquema.sql
 -- Nombres, equipos y campeones son inventados.
 
+SET NAMES utf8mb4;  -- los nombres llevan tildes: el cliente debe enviar UTF-8
+
 CREATE DATABASE IF NOT EXISTS ti3062_16 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE ti3062_16;
 

@@ -13,6 +13,11 @@ done
 install -d -m 750 -o root -g www-data "$DESTINO"
 rm -rf "$DESTINO/public" "$DESTINO/src"
 cp -r "$ORIGEN/public" "$ORIGEN/src" "$DESTINO/"
+# piezas compartidas con el sistema de gestión: motor 3D, atmósfera nocturna y fuentes pixel
+install -d "$DESTINO/public/vendor" "$DESTINO/public/fuentes"
+cp "$ORIGEN/../vendor/three.min.js" "$ORIGEN/../vendor/LICENSE-three.txt" "$DESTINO/public/vendor/"
+cp "$ORIGEN/../atmosfera.js" "$DESTINO/public/"
+cp "$ORIGEN"/../fuentes/*.woff2 "$ORIGEN"/../fuentes/OFL-*.txt "$DESTINO/public/fuentes/"
 # Apache (www-data) solo puede leer: no puede modificar el código
 chown -R root:www-data "$DESTINO"
 find "$DESTINO" -type d -exec chmod 750 {} +
