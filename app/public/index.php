@@ -204,7 +204,8 @@ function partida(): void
         $filas[] = ['<span class="' . $lado . '">●</span> ' . e($s['alias']), '<span class="rolj">' . e($s['rol']) . '</span>', e($s['campeon']) . ' <small>' . e($s['clase']) . '</small>' . elemento($s['elemento']),
                     $s['asesinatos'] . ' / ' . $s['muertes'] . ' / ' . $s['asistencias'], number_format((int)$s['oro'], 0, ',', '.'),
                     ($s['gano'] ? '🏆' : '') . ((int)$s['jugador_id'] === (int)($m['jugador_id'] ?? 0) ? ' <span class="mvp">MVP</span>' : '')];
-        $datosAnim[] = ['l' => $lado, 'k' => (int)$s['asesinatos'], 'a' => e($s['alias'])];
+        $datosAnim[] = ['l' => $lado, 'k' => (int)$s['asesinatos'], 'd' => (int)$s['muertes'], 'a' => $s['alias'],
+                        'c' => $s['clase'], 'e' => $s['elemento'], 'r' => $s['rol'], 'm' => (int)$s['jugador_id'] === (int)($m['jugador_id'] ?? 0)];
     }
     $dr = implode(' · ', array_map(fn($d) => '<span class="' . $d['lado'] . '">' . e($d['elemento']) . '</span>', $r['dracos']));
     $mvp = $m ? '<p class="destacado"><span class="mvp">MVP</span> <b>' . e($m['alias']) . '</b> con ' . e($m['campeon'])
@@ -213,12 +214,14 @@ function partida(): void
     pagina('Partida #' . $p['id'], $cab
         . '<p class="resultado">Ganó <b>' . e($ganador) . '</b> en ' . $r['minutos'] . ' minutos · Dracos: ' . $dr . '</p>'
         . $mvp
-        . '<canvas id="mapa" width="520" height="260" data-partida="' . e(json_encode($datosAnim)) . '" data-ganador="' . $r['ganador'] . '"></canvas>'
+        . '<div id="arena3d" data-id="' . (int)$p['id'] . '" data-azul="' . e($p['azul']) . '" data-rojo="' . e($p['rojo']) . '" data-partida="' . e(json_encode($datosAnim)) . '" data-ganador="' . e($r['ganador']) . '"'
+        . ' data-minutos="' . (int)$r['minutos'] . '" data-dracos="' . e(json_encode(array_map(fn($d) => ['lado' => $d['lado'], 'elemento' => $d['elemento']], $r['dracos']))) . '"></div>'
+        . '<canvas id="mapa" width="520" height="260" data-partida="' . e(json_encode($datosAnim)) . '" data-ganador="' . e($r['ganador']) . '"></canvas>'
         . tabla_html(['Jugador', 'Rol', 'Campeón', 'K / D / A', 'Oro', ''], $filas)
         . '<p class="verificacion ' . ($ok ? 'ok' : 'error') . '">' . ($ok
             ? '✔ Resultado verificado: recalculado con la semilla del servidor, coincide con lo guardado.'
             : '✖ El resultado guardado NO coincide con la semilla: posible alteración.') . '</p></section>'
-        . '<script src="animacion.js"></script>');
+        . '<script src="animacion.js"></script><script type="module" src="arena3d.js"></script>');
 }
 
 /** Planteles que realmente jugaron (desde el draft guardado). */
