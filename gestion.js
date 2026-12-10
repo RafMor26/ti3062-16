@@ -1417,7 +1417,7 @@
   // ---------- Sistema bloqueado: la habitación se puede recorrer, pero ningún módulo muestra datos del proyecto ----------
   // Se desbloquea solo en el navegador que abra la página con ?gestion=<llave>. En el código queda el SHA-256
   // de la llave, no la llave. Ojo: esto oculta la interfaz, pero los datos del JSON siguen siendo públicos.
-  const HASH_LLAVE = '2740cbc0e64022004114632000dfab01437897b4ddf30319fb57c0fc57aeb2e8';
+  const HASH_LLAVE = '25d69715a6f10f942b9fdd0e9945954603d5b03aaadec1c2ea18fef7ae93ad28';
   const CLAVE_LLAVE = 'ti3062-16-gestion';
   let BLOQUEADO = true;
   async function revisarLlave() {
