@@ -2,6 +2,7 @@
 # Usa los alias web-16 y bd-16 de ~/.ssh/config. Pide el código del celular en cada conexión
 # (2 por cada conexión a bd-16, porque pasa por web-16) y la clave de adm_16 para sudo.
 # El código no se puede repetir: si te lo rechaza, espera el siguiente (cambia cada 30 segundos).
+# Si solo cambió la app (PHP, JS, modelos 3D), basta el paso 1: responde no a la pregunta de la base.
 $ErrorActionPreference = 'Stop'
 $raiz = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 
@@ -14,6 +15,9 @@ function Correr([string[]]$cmd) {
 try {
     Paso '1/4' 'web-16: traer la versión de GitHub e instalar la app (Apache, cabeceras, código)'
     Correr @('ssh', '-t', 'web-16', 'cd /opt/ti3062-16 && sudo git pull --ff-only && sudo bash app/deploy/instalar.sh')
+
+    $bd = Read-Host "`n¿Hay cambios en la base de datos (app/sql) o hay que rehacer el TLS de bd-16? Si solo cambió la app, responde no (si/no)"
+    if ($bd -ne 'si') { Write-Host "`nListo: la app quedó actualizada (la base no se tocó)." -ForegroundColor Green; Read-Host "`nPresiona Enter para cerrar"; exit }
 
     Paso '2/4' 'bd-16: copiar la ampliación de la base y el script de TLS'
     Correr @('scp', "$raiz\app\sql\03-administracion.sql", "$raiz\app\deploy\bd-tls.sh", 'bd-16:/tmp/')
