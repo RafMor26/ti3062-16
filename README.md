@@ -158,7 +158,7 @@ Las 17 pruebas se ejecutaron sobre la infraestructura real y cada una tiene su e
 ## Uso del sistema de gestión
 
 1. Abre **https://ti3062-16.pages.dev** y presiona **entrar**.
-2. Los módulos con información del proyecto se desbloquean con el **enlace de acceso** entregado al docente. En el código solo está el hash SHA-256 de esa llave, nunca la llave.
+2. Todos los módulos están abiertos: no se necesita cuenta ni llave.
 3. Abre cada módulo desde los objetos de la habitación o desde el **menú**: Mi proyecto, Resumen, Planificación, Problemática, Análisis cloud, Controles NIST, Implementación, Validación e Informe PDF.
 4. Los cambios se guardan en el navegador (IndexedDB). Si el repositorio tiene datos más nuevos, el sistema ofrece cargarlos.
 5. Para respaldar o mover el proyecto usa **Exportar JSON**. Para restaurarlo usa **Importar JSON** con [`data/proyecto-16.json`](data/proyecto-16.json).

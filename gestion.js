@@ -1414,25 +1414,15 @@
       el('div', { class: 's-titulo98' }, el('span', {}, titulo), el('button', { type: 'button', 'aria-label': 'Cerrar', onclick: () => cerrarCapa(cerrarId) }, '✕')),
       el('div', { class: 's-cont98' }, ...contenido));
   }
-  // ---------- Sistema bloqueado: la habitación se puede recorrer, pero ningún módulo muestra datos del proyecto ----------
-  // Se desbloquea solo en el navegador que abra la página con ?gestion=<llave>. En el código queda el SHA-256
-  // de la llave, no la llave. Ojo: esto oculta la interfaz, pero los datos del JSON siguen siendo públicos.
-  const HASH_LLAVE = '25d69715a6f10f942b9fdd0e9945954603d5b03aaadec1c2ea18fef7ae93ad28';
-  const CLAVE_LLAVE = 'ti3062-16-gestion';
-  let BLOQUEADO = true;
+  // ---------- Acceso abierto: todos los módulos se ven sin llave (el JSON del proyecto ya es público) ----------
+  // Se mantiene el aviso de bloqueo por si se quiere volver a restringir la interfaz más adelante.
+  const BLOQUEADO = false;
   async function revisarLlave() {
+    try { localStorage.removeItem('ti3062-16-gestion'); } catch (e) { /* sin almacenamiento */ } // limpia llaves guardadas antes
     try {
       const url = new URL(location.href);
-      const dada = url.searchParams.get('gestion');
-      const llave = dada || localStorage.getItem(CLAVE_LLAVE) || '';
-      if (!llave || !crypto.subtle) return;
-      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(llave)))]
-        .map(b => b.toString(16).padStart(2, '0')).join('');
-      if (hash !== HASH_LLAVE) { localStorage.removeItem(CLAVE_LLAVE); return; }
-      BLOQUEADO = false;
-      localStorage.setItem(CLAVE_LLAVE, llave);
-      if (dada) { url.searchParams.delete('gestion'); history.replaceState(null, '', url); } // la llave no queda en la barra
-    } catch (e) { /* sin almacenamiento o sin crypto: queda bloqueado */ }
+      if (url.searchParams.has('gestion')) { url.searchParams.delete('gestion'); history.replaceState(null, '', url); }
+    } catch (e) { /* sin URL */ }
   }
   function mostrarBloqueo(nombre, alCerrar) {
     const capa = document.getElementById('sImpresora');
@@ -1607,7 +1597,6 @@
   }
   function bloquear() {
     cerrarMenu();
-    if (!BLOQUEADO) { try { localStorage.removeItem(CLAVE_LLAVE); } catch (e) { /* sin almacenamiento */ } location.reload(); return; }
     document.getElementById('bienvenida').classList.remove('fuera');
     try { sessionStorage.removeItem('ti3062-16-entrada'); } catch (e) { /* sin sessionStorage */ }
   }
